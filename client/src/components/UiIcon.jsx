@@ -1,4 +1,3 @@
-/** Shared outline icons for trust and feature bars. */
 export function UiIcon({ name, className = "ui-icon" }) {
   const common = {
     className,

@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DEFAULT_SETTINGS } from "../data/defaultSettings.js";
-import { fetchPublicSettings } from "../lib/adminApi.js";
-import { readLiveSettings } from "../lib/liveStore.js";
+import { cachedPublicSettings, fetchPublicSettings } from "../lib/adminApi.js";
 
 const SettingsContext = createContext({
   settings: DEFAULT_SETTINGS,
@@ -10,7 +9,7 @@ const SettingsContext = createContext({
 
 export function SettingsProvider({ children }) {
   const [settings, setSettings] = useState(
-    () => readLiveSettings() || DEFAULT_SETTINGS,
+    () => cachedPublicSettings() || DEFAULT_SETTINGS,
   );
 
   const refreshSettings = useCallback(async () => {
@@ -32,8 +31,8 @@ export function SettingsProvider({ children }) {
   }, [refreshSettings]);
 
   const value = useMemo(
-    () => ({ settings, refreshSettings }),
-    [settings, refreshSettings],
+    () => ({ settings }),
+    [settings],
   );
 
   return (

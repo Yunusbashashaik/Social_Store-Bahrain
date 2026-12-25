@@ -1,19 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import CatalogSearchBar from "../components/CatalogSearchBar.jsx";
 import ServicesSection from "../components/ServicesSection.jsx";
 import { UiIcon } from "../components/UiIcon.jsx";
 import ViewPlansModal from "../components/ViewPlansModal.jsx";
-import { SERVICES, fetchServices, filterServices } from "../data/catalog.js";
+import { fetchServices } from "../data/catalog.js";
+import { cachedPublicServices } from "../lib/adminApi.js";
+import { categories, categoryOf } from "../data/categories.js";
+import { filterCatalog } from "../lib/filterCatalog.js";
 import { filterPublicServices } from "@shared/offers.js";
-import { readLiveServices } from "../lib/liveStore.js";
-import { wallpaperUrl } from "../data/serviceImages.js";
 
 export default function HomePage({ lang, t }) {
-  const [services, setServices] = useState(() => readLiveServices() || SERVICES);
-  const [now, setNow] = useState(() => Date.now());
+  const [services, setServices] = useState(
+    () => cachedPublicServices(),
+  );
   const [loadError, setLoadError] = useState("");
   const [plansService, setPlansService] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const wallpaper = wallpaperUrl();
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
 
   useEffect(() => {
     // Keep first paint at the hero — never auto-jump to Popular Subscriptions.
@@ -25,7 +29,9 @@ export default function HomePage({ lang, t }) {
 
   useEffect(() => {
     let cancelled = false;
+    let revision = 0;
     const load = (event) => {
+      const request = ++revision;
       const fromEvent = event?.detail?.services;
       if (Array.isArray(fromEvent)) {
         if (!cancelled) {
@@ -36,13 +42,13 @@ export default function HomePage({ lang, t }) {
       }
       fetchServices()
         .then((list) => {
-          if (!cancelled) {
+          if (!cancelled && request === revision && Array.isArray(list)) {
             setServices(list);
             setLoadError("");
           }
         })
         .catch(() => {
-          if (!cancelled) {
+          if (!cancelled && request === revision) {
             setLoadError(t.servicesLoadFallback);
           }
         });
@@ -55,10 +61,34 @@ export default function HomePage({ lang, t }) {
     };
   }, [t.servicesLoadFallback]);
 
+  const visibleServices = useMemo(
+    () => filterCatalog(filterPublicServices(services || []).filter(
+      item => category === "all" || categoryOf(item) === category
+    ), query),
+    [services, query, category],
+  );
+
+  // A featured link can point to a card hidden by the current category or search.
+  const { hash, key } = useLocation();
+  const lastJump = useRef(null);
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
+    if (!hash || hash === "#services" || hash === "#top" || lastJump.current === key) return;
+    const id = hash.slice(1);
+    if (!services?.some((service) => service.id === id)) return;
+    const card = document.getElementById(id);
+    if (!card) {
+      setCategory("all");
+      setQuery("");
+      return;
+    }
+    lastJump.current = key;
+    // Layout offsets exclude the temporary transforms used by the reveal animation.
+    let top = 0;
+    for (let node = card; node; node = node.offsetParent) top += node.offsetTop;
+    const header = document.querySelector(".site-header");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: top - (header?.offsetHeight || 0) - 12, behavior: reduce ? "instant" : "smooth" });
+  }, [hash, key, services, visibleServices]);
 
   const headline = t.heroHeadlineParts || {
     before: t.heroHeadline,
@@ -66,50 +96,32 @@ export default function HomePage({ lang, t }) {
     after: "",
   };
 
-  const visibleServices = useMemo(
-    () => filterServices(filterPublicServices(services, now), searchQuery),
-    [services, searchQuery, now],
-  );
-
-  useEffect(() => {
-    if (plansService && !visibleServices.some((row) => row.id === plansService.id)) {
-      setPlansService(null);
-    }
-  }, [plansService, visibleServices]);
-
   const scrollToServices = () => {
     document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <main className="home-main">
-      <section className="hero-banner" id="top">
-        <div className="hero-banner-media" aria-hidden="true">
-          <img
-            className="hero-banner-photo"
-            src={wallpaper}
-            alt=""
-            width={6400}
-            height={3288}
-            decoding="async"
-            fetchPriority="high"
-          />
-        </div>
+      <section
+        className="hero-banner"
+        id="top"
+      >
+        <div className="hero-banner-media" aria-hidden="true" />
         <div className="container hero">
           <div className="hero-layout">
             <div className="hero-copy">
-              <p className="hero-badge">
+              <p className="hero-badge" data-reveal="fade">
                 <span aria-hidden="true">★</span> {t.heroBadge}
               </p>
-              <h1>
+              <h1 data-reveal="up" style={{ "--reveal-delay": "80ms" }}>
                 {headline.before}
                 {headline.highlight ? (
                   <span className="hero-highlight">{headline.highlight}</span>
                 ) : null}
                 {headline.after}
               </h1>
-              <p className="hero-tagline">{t.tagline}</p>
-              <div className="hero-actions">
+              <p className="hero-tagline" data-reveal="up" style={{ "--reveal-delay": "160ms" }}>{t.tagline}</p>
+              <div className="hero-actions" data-reveal="up" style={{ "--reveal-delay": "240ms" }}>
                 <button type="button" className="btn btn-primary" onClick={scrollToServices}>
                   <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
                     <path
@@ -138,8 +150,8 @@ export default function HomePage({ lang, t }) {
                 {t.heroTrust.map((item, index) => (
                   <li
                     key={item.title}
-                    data-reveal
-                    style={{ "--reveal-delay": `${180 + index * 90}ms` }}
+                    data-reveal="up"
+                    style={{ "--reveal-delay": `${320 + index * 90}ms` }}
                   >
                     <span className="hero-trust-icon" aria-hidden="true">
                       <UiIcon name={item.icon} />
@@ -156,10 +168,15 @@ export default function HomePage({ lang, t }) {
         </div>
       </section>
 
-      <section className="trust-bar-wrap" data-reveal>
+      <section className="trust-bar-wrap" data-reveal="up">
         <div className="trust-bar container" aria-label={t.trustBarLabel}>
-          {t.trustBarDetailed.map((item) => (
-            <div key={item.title} className="trust-bar-item">
+          {t.trustBarDetailed.map((item, index) => (
+            <div
+              key={item.title}
+              className="trust-bar-item"
+              data-reveal="up"
+              style={{ "--reveal-delay": `${index * 80}ms` }}
+            >
               <span className="trust-icon" aria-hidden="true">
                 <UiIcon name={item.icon} />
               </span>
@@ -174,43 +191,29 @@ export default function HomePage({ lang, t }) {
 
       <section className="catalog-band" id="services">
         <div className="container catalog">
-          <div className="catalog-header" data-reveal>
+          <div className="catalog-header" data-reveal="up">
             <h2>
               <span className="catalog-bar" aria-hidden="true" />
               {t.catalogTitle}
             </h2>
-            <label className="catalog-search">
-              <span className="visually-hidden">{t.catalogSearchLabel}</span>
-              <svg className="catalog-search-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
-                />
-              </svg>
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder={t.catalogSearchPlaceholder}
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck="false"
-                enterKeyHint="search"
-              />
-              {searchQuery ? (
-                <button
-                  type="button"
-                  className="catalog-search-clear"
-                  onClick={() => setSearchQuery("")}
-                  aria-label={t.catalogSearchClear}
-                >
-                  ×
-                </button>
-              ) : null}
-            </label>
+            <CatalogSearchBar
+              id="catalog-search"
+              query={query}
+              onQueryChange={setQuery}
+              placeholder={t.catalogSearchPlaceholder}
+              label={t.catalogSearchLabel}
+            />
+          </div>
+          <div className="catalog-filters" role="group" aria-label={lang === "ar" ? "فئة الخدمة" : "Service category"}>
+            {categories.map(({ id, en, ar }) => (
+              <button key={id} type="button" aria-pressed={category === id}
+                onClick={() => setCategory(id)}>
+                {lang === "ar" ? ar : en}
+              </button>
+            ))}
           </div>
           {loadError ? <p className="catalog-note">{loadError}</p> : null}
-          {visibleServices.length ? (
+          {services === null ? null : visibleServices.length ? (
             <ServicesSection
               services={visibleServices}
               lang={lang}
@@ -219,18 +222,26 @@ export default function HomePage({ lang, t }) {
             />
           ) : (
             <p className="catalog-empty" role="status">
-              {searchQuery.trim()
-                ? t.catalogSearchEmpty.replace("{query}", searchQuery.trim())
-                : t.catalogEmpty}
+              {query.trim() || category !== "all" ? t.catalogSearchEmpty : t.catalogEmpty}
+              {(query.trim() || category !== "all") && (
+                <button type="button" onClick={() => { setCategory("all"); setQuery(""); }}>
+                  {lang === "ar" ? "عرض الكل" : "Show all"}
+                </button>
+              )}
             </p>
           )}
         </div>
       </section>
 
       <section className="feature-bars container" aria-label={t.featureBarsLabel}>
-        <div className="feature-bar feature-bar--dark" data-reveal>
-          {t.featureBarDark.map((item) => (
-            <div key={item.title} className="feature-bar-item">
+        <div className="feature-bar feature-bar--dark" data-reveal="up">
+          {t.featureBarDark.map((item, index) => (
+            <div
+              key={item.title}
+              className="feature-bar-item"
+              data-reveal="up"
+              style={{ "--reveal-delay": `${index * 80}ms` }}
+            >
               <span className="feature-bar-icon" aria-hidden="true">
                 <UiIcon name={item.icon} />
               </span>
@@ -241,9 +252,14 @@ export default function HomePage({ lang, t }) {
             </div>
           ))}
         </div>
-        <div className="feature-bar feature-bar--support" data-reveal>
-          {t.featureBarSupport.map((item) => (
-            <div key={item.title} className="feature-bar-item">
+        <div className="feature-bar feature-bar--support" data-reveal="up">
+          {t.featureBarSupport.map((item, index) => (
+            <div
+              key={item.title}
+              className="feature-bar-item"
+              data-reveal="up"
+              style={{ "--reveal-delay": `${index * 80}ms` }}
+            >
               <span className="feature-bar-icon" aria-hidden="true">
                 <UiIcon name={item.icon} />
               </span>

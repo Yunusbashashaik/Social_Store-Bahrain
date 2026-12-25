@@ -1,6 +1,11 @@
 import ServiceCard from "./ServiceCard.jsx";
 
-export default function ServicesSection({ services, lang, t, onViewPlans }) {
+export default function ServicesSection({
+  services,
+  lang,
+  t,
+  onViewPlans,
+}) {
   return (
     <div
       className="services-grid all-services-grid catalog-expanded"
@@ -13,7 +18,7 @@ export default function ServicesSection({ services, lang, t, onViewPlans }) {
           lang={lang}
           t={t}
           onViewPlans={onViewPlans}
-          revealDelay={`${(index % 6) * 70}ms`}
+          revealDelay={Math.min(index, 14) * 55}
         />
       ))}
     </div>

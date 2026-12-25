@@ -199,6 +199,10 @@ export function defaultDurableDataDir(
 }
 
 export function durableDataDirCandidates(appRoot = APP_ROOT, homeDir = process.env.HOME || os.homedir()) {
+  // Keep test fixtures isolated from sibling checkouts and persistent host mounts.
+  if (process.env.NODE_TEST_CONTEXT && process.env.LOCAL_HOST_DATA_DIR && process.env.ROOT_HOST_DATA_DIR) {
+    return [getLocalHostDataDir(), getRootHostDataDir(), getHomeHostDataDir(homeDir)];
+  }
   const parent = path.resolve(appRoot, "..");
   const fsRoot = path.parse(path.resolve(appRoot)).root;
   const list = [

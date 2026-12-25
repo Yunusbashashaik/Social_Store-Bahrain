@@ -2,16 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   FEATURED_SERVICE_IDS,
-  SERVICES,
   buildWhatsAppUrl,
   fetchServices,
-  formatWhatsAppDisplay,
   nextSupportNumber,
   setSupportNumbers,
 } from "../data/catalog.js";
+import { cachedPublicServices } from "../lib/adminApi.js";
 import { filterPublicServices } from "@shared/offers.js";
 import { useSettings } from "../context/SettingsContext.jsx";
-import { DEFAULT_SETTINGS } from "../data/defaultSettings.js";
 import AdminPanel from "./AdminPanel.jsx";
 import ComplaintForm from "./ComplaintForm.jsx";
 import CartPopup from "./CartPopup.jsx";
@@ -20,7 +18,12 @@ import Logo from "./Logo.jsx";
 import OwnerBlock from "./OwnerBlock.jsx";
 import SocialLinks from "./SocialLinks.jsx";
 import { useCart } from "../cart/CartContext.jsx";
-import ScrollReveal from "./ScrollReveal.jsx";
+import useScrollMotion from "../hooks/useScrollMotion.js";
+
+function formatWhatsAppDisplay(num) {
+  const digits = String(num || "").replace(/\D/g, "");
+  return digits ? `+${digits}` : "";
+}
 
 export default function Layout({ lang, setLang, t }) {
   const location = useLocation();
@@ -32,26 +35,22 @@ export default function Layout({ lang, setLang, t }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [subsOpen, setSubsOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
-  const [services, setServices] = useState(SERVICES);
+  const [services, setServices] = useState(
+    () => cachedPublicServices() || [],
+  );
   const subsRef = useRef(null);
   const cartRef = useRef(null);
   const langRef = useRef(null);
+  const shellRef = useRef(null);
   const [cartOpen, setCartOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const { totalItems, syncFromServices } = useCart();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useScrollMotion(shellRef);
+  const { totalItems } = useCart();
 
   const whatsappNumbers = useMemo(
     () =>
       settings.whatsappNumbers?.length
         ? settings.whatsappNumbers
-        : DEFAULT_SETTINGS.whatsappNumbers,
+        : ["923228791573", "923014968769"],
     [settings.whatsappNumbers],
   );
   const complaintEmail = settings.complaintEmail || "global2stor2@gmail.com";
@@ -70,7 +69,7 @@ export default function Layout({ lang, setLang, t }) {
     }
     fetchServices()
       .then((next) => {
-        if (Array.isArray(next) && next.length) {
+        if (Array.isArray(next)) {
           setServices(next);
         }
       })
@@ -83,10 +82,6 @@ export default function Layout({ lang, setLang, t }) {
     window.addEventListener("gs:services-updated", onUpdate);
     return () => window.removeEventListener("gs:services-updated", onUpdate);
   }, [refreshServices]);
-
-  useEffect(() => {
-    syncFromServices(services);
-  }, [services, syncFromServices]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -118,11 +113,11 @@ export default function Layout({ lang, setLang, t }) {
   }, [cartOpen]);
 
   const featured = useMemo(() => {
-    const live = filterPublicServices(services);
-    const byId = new Map(live.map((s) => [s.id, s]));
+    const visible = filterPublicServices(services);
+    const byId = new Map(visible.map((s) => [s.id, s]));
     const picked = FEATURED_SERVICE_IDS.map((id) => byId.get(id)).filter(Boolean);
     if (picked.length >= 3) return picked.slice(0, 3);
-    return live.slice(0, 3);
+    return visible.slice(0, 3);
   }, [services]);
 
   const openFab = useCallback(() => {
@@ -195,12 +190,11 @@ export default function Layout({ lang, setLang, t }) {
   }, [openModal]);
 
   return (
-    <div className="app-shell">
-      <ScrollReveal />
-      <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
+    <div className="app-shell" ref={shellRef}>
+      <header className="site-header">
         <div className="container header-inner">
           <Link to="/" className="logo" aria-label="Social Store" onClick={reloadHome}>
-            <Logo showTagline t={t} />
+            <Logo showTagline />
           </Link>
 
           <nav className={`site-nav${menuOpen ? " open" : ""}`} aria-label="Primary">
@@ -236,13 +230,7 @@ export default function Layout({ lang, setLang, t }) {
                             e.preventDefault();
                             setSubsOpen(false);
                             setMenuOpen(false);
-                            if (!isHome) {
-                              navigate(`/#${service.id}`);
-                              return;
-                            }
-                            document
-                              .getElementById(service.id)
-                              ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                            navigate(`/#${service.id}`);
                           }}
                         >
                           <span aria-hidden="true">{service.icon}</span>
@@ -420,44 +408,37 @@ export default function Layout({ lang, setLang, t }) {
 
       <Outlet />
 
-      <footer className="site-footer" data-reveal>
+      <footer className="site-footer">
         <div className="container footer-grid footer-grid--compact">
           <div className="footer-brand-block">
             <strong className="footer-brand">
-              <Logo className="logo-footer" t={t} />
+              <Logo className="logo-footer" />
             </strong>
             <p className="footer-meta-line">
               <span>{ownersText}</span>
-              {whatsappNumbers.map((num) => (
-                <span key={num}>
-                  <span className="footer-meta-sep" aria-hidden="true">
-                    ·
+              <span className="footer-phones">
+                <span>{lang === "ar" ? "الهاتف" : "Mobile No."}:</span>
+                {whatsappNumbers.map((num, index) => (
+                  <span key={num}>
+                    {index > 0 && "· "}<bdi dir="ltr">{formatWhatsAppDisplay(num)}</bdi>
                   </span>
-                  <span>{formatWhatsAppDisplay(num)}</span>
-                </span>
-              ))}
-              <span className="footer-meta-sep" aria-hidden="true">
-                |
+                ))}
               </span>
-              <a href={`mailto:${complaintEmail}`}>{complaintEmail}</a>
+              <span className="footer-email">
+                {lang === "ar" ? "البريد الإلكتروني" : "Email Id"}:{" "}
+                <a dir="ltr" href={`mailto:${complaintEmail}`}>{complaintEmail}</a>
+              </span>
             </p>
+          </div>
+          <div className="developer-credit" dir="ltr">
+            <span>Designed &amp; Developed by</span>
+            <div className="developer-name-slot">
+              <strong className="footer-developer-name">Yunusbasha Shaik</strong>
+            </div>
+            <span>Developer <span aria-hidden="true">&lt;/&gt;</span></span>
           </div>
         </div>
       </footer>
-
-      <button
-        type="button"
-        className="fab"
-        aria-label={t.fabLabel}
-        onClick={openFab}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path
-            fill="currentColor"
-            d="M12.04 2c-5.46 0-9.91 4.43-9.91 9.9 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.9-4.44 9.9-9.9C21.95 6.44 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.8-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.48-1.38-1.73-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.76-1.85-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74 1.75.76 2.22.76 2.64.68.4-.08 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.17-.47-.29z"
-          />
-        </svg>
-      </button>
 
       {modal === "how" ? (
         <GlassModal title={t.howTitle} onClose={closeModal}>
@@ -475,11 +456,7 @@ export default function Layout({ lang, setLang, t }) {
       {modal === "about" ? (
         <GlassModal title={t.aboutTitle} onClose={closeModal}>
           <p className="modal-prose">{aboutText || t.brandIntro}</p>
-          <OwnerBlock
-            label={t.ownedManagedBy}
-            text={ownersText}
-            numbers={whatsappNumbers}
-          />
+          <OwnerBlock label={t.adminOwnerBlock} text={ownersText} />
           <SocialLinks t={t} />
         </GlassModal>
       ) : null}

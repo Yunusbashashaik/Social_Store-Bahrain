@@ -24,14 +24,16 @@ function itemKey(serviceId, duration) {
   return `${serviceId}:${duration}`;
 }
 
-function serviceSnapshot(service) {
-  return {
-    serviceId: service.id,
-    nameEn: service.nameEn,
-    nameAr: service.nameAr,
-    accent: service.accent,
-    imageUrl: service.imageUrl || null,
-  };
+function cartImageUrl(service) {
+  const uploaded = String(service?.imageUrl || "").trim();
+  if (
+    uploaded &&
+    !uploaded.startsWith("data:") &&
+    !uploaded.startsWith("blob:")
+  ) {
+    return uploaded;
+  }
+  return service?.id ? `/api/services/${service.id}/image` : null;
 }
 
 export function CartProvider({ children }) {
@@ -48,7 +50,13 @@ export function CartProvider({ children }) {
       if (existing) {
         return prev.map((i) =>
           i.key === key
-            ? { ...i, ...serviceSnapshot(service), qty: i.qty + 1, unitPrice }
+            ? {
+                ...i,
+                qty: i.qty + 1,
+                unitPrice,
+                imageUrl: i.imageUrl || cartImageUrl(service),
+                updatedAt: service.updatedAt || i.updatedAt,
+              }
             : i,
         );
       }
@@ -56,19 +64,17 @@ export function CartProvider({ children }) {
         ...prev,
         {
           key,
-          ...serviceSnapshot(service),
+          serviceId: service.id,
+          nameEn: service.nameEn,
+          nameAr: service.nameAr,
+          accent: service.accent,
+          imageUrl: cartImageUrl(service),
+          updatedAt: service.updatedAt || null,
           duration,
           unitPrice,
           qty: 1,
         },
       ];
-    });
-  }, []);
-
-  const setQty = useCallback((key, qty) => {
-    setItems((prev) => {
-      if (qty <= 0) return prev.filter((i) => i.key !== key);
-      return prev.map((i) => (i.key === key ? { ...i, qty } : i));
     });
   }, []);
 
@@ -92,30 +98,6 @@ export function CartProvider({ children }) {
 
   const clearCart = useCallback(() => setItems([]), []);
 
-  const syncFromServices = useCallback((services) => {
-    if (!Array.isArray(services) || !services.length) return;
-    const byId = new Map(services.map((service) => [service.id, service]));
-    setItems((prev) => {
-      let changed = false;
-      const next = prev.map((item) => {
-        const service = byId.get(item.serviceId);
-        if (!service) return item;
-        const snapshot = serviceSnapshot(service);
-        if (
-          item.imageUrl === snapshot.imageUrl &&
-          item.nameEn === snapshot.nameEn &&
-          item.nameAr === snapshot.nameAr &&
-          item.accent === snapshot.accent
-        ) {
-          return item;
-        }
-        changed = true;
-        return { ...item, ...snapshot };
-      });
-      return changed ? next : prev;
-    });
-  }, []);
-
   const getQty = useCallback(
     (serviceId, duration) => {
       const found = items.find((i) => i.key === itemKey(serviceId, duration));
@@ -138,12 +120,10 @@ export function CartProvider({ children }) {
     () => ({
       items,
       addItem,
-      setQty,
       increment,
       decrement,
       removeItem,
       clearCart,
-      syncFromServices,
       getQty,
       totalItems,
       totalPrice,
@@ -152,12 +132,10 @@ export function CartProvider({ children }) {
     [
       items,
       addItem,
-      setQty,
       increment,
       decrement,
       removeItem,
       clearCart,
-      syncFromServices,
       getQty,
       totalItems,
       totalPrice,

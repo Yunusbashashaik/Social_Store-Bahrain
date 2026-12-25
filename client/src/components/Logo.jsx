@@ -1,14 +1,17 @@
-const assetBase = import.meta.env.BASE_URL || "/";
-
-export default function Logo({ className = "", showTagline = false, t }) {
-  const name = t?.brandName || "Social Store";
-  const tagline = t?.brandTagline || "Premium Subscriptions, Global Access.";
+export default function Logo({ className = "", showTagline = false }) {
+  const src = `${import.meta.env.BASE_URL}logo.png`;
   return (
     <span className={`brand-logo ${className}`.trim()}>
-      <img className="brand-mark" src={`${assetBase}logo.png`} alt="" aria-hidden="true" />
+      <span className="brand-mark-wrap" aria-hidden="true">
+        <img className="brand-mark" src={src} alt="" />
+      </span>
       <span className="brand-text">
-        <span className="brand-wordmark">{name}</span>
-        {showTagline ? <span className="brand-tagline">{tagline}</span> : null}
+        <span className="brand-wordmark">
+          SOCIAL <span>STORE</span>
+        </span>
+        {showTagline ? (
+          <span className="brand-tagline">Premium Subscriptions, Global Access.</span>
+        ) : null}
       </span>
     </span>
   );

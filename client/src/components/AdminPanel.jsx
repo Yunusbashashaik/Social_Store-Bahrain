@@ -3,18 +3,22 @@ import GlassModal from "./GlassModal.jsx";
 import {
   adminCreateService,
   adminDeleteService,
-  adminExportState,
   adminFetchServices,
   adminFetchSettings,
-  adminImportState,
   adminLogin,
   adminSaveService,
   adminSaveSettings,
   adminTranslate,
+  adminUploadCatalogBackup,
   adminValidateSession,
+  adminDownloadCatalogBackup,
   notifyServicesUpdated,
 } from "../lib/adminApi.js";
 import { compressJpeg } from "../lib/compressJpeg.js";
+import { serviceImagePreviewSrc } from "../lib/serviceImageSrc.js";
+
+import ComplaintManager from "./ComplaintManager.jsx";
+import { normalizeSeasonalSettings } from "@shared/seasonal.js";
 
 const TOKEN_KEY = "globalstores_admin_token";
 const TOAST_MS = 3200;
@@ -125,17 +129,17 @@ export default function AdminPanel({ open, onClose, t }) {
   const [draft, setDraft] = useState(emptyServiceDraft);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [seasonal, setSeasonal] = useState(null);
+  const [hasComplaints, setHasComplaints] = useState(false);
   const [settingsDraft, setSettingsDraft] = useState(null);
 
   const [confirmContact, setConfirmContact] = useState(false);
   const [confirmEmail, setConfirmEmail] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmImport, setConfirmImport] = useState(false);
-  const importInputRef = useRef(null);
-  const pendingImportRef = useRef(null);
 
   const cacheRef = useRef({ services: null, settings: null });
   const toastTimer = useRef(null);
+  const importInputRef = useRef(null);
 
   const showToast = useCallback((text) => {
     setToast(text);
@@ -162,6 +166,8 @@ export default function AdminPanel({ open, onClose, t }) {
       cacheRef.current.services = list;
       cacheRef.current.settings = settings;
       setServices(list);
+      setSeasonal(normalizeSeasonalSettings(settings.seasonal));
+      setHasComplaints(settings.complaintManagement === true);
       setSettingsDraft(toSettingsDraft(settings));
       return { list, settings };
     },
@@ -266,6 +272,47 @@ export default function AdminPanel({ open, onClose, t }) {
     prefetch(token).catch((err) => setError(err.message));
   };
 
+  const onExportCatalog = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const blob = await adminDownloadCatalogBackup(token);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "admin-state.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast(t.adminCatalogExported);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onImportCatalog = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      await adminUploadCatalogBackup(token, file);
+      window.dispatchEvent(new Event("gs:settings-updated"));
+      cacheRef.current = { services: null, settings: null };
+      const { list } = await prefetch(token);
+      notifyServicesUpdated(list);
+      showToast(t.adminCatalogImported);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const selectEditSection = async (sectionId) => {
     setError("");
     setBusy(true);
@@ -293,7 +340,11 @@ export default function AdminPanel({ open, onClose, t }) {
     const service = services.find((s) => s.id === id);
     if (service) {
       setDraft(toDraft(service));
-      setImagePreview(service.imageUrl || "");
+      setImagePreview(
+        service.imageData
+          ? `data:image/jpeg;base64,${service.imageData}`
+          : service.imageUrl || "",
+      );
     }
     setImageFile(null);
     setError("");
@@ -323,13 +374,10 @@ export default function AdminPanel({ open, onClose, t }) {
     }
   };
 
-  const fillArabic = async (field, { overwrite = true } = {}) => {
+  const onTranslate = async (field) => {
     const source =
       field === "name" ? draft.nameEn.trim() : draft.descriptionEn.trim();
-    if (!source) return "";
-    const current =
-      field === "name" ? draft.nameAr.trim() : draft.descriptionAr.trim();
-    if (!overwrite && current) return current;
+    if (!source) return;
     setTranslating(field);
     setError("");
     try {
@@ -339,36 +387,11 @@ export default function AdminPanel({ open, onClose, t }) {
           ? { ...d, nameAr: arabic }
           : { ...d, descriptionAr: arabic },
       );
-      return arabic;
     } catch (err) {
       setError(err.message);
-      throw err;
     } finally {
       setTranslating("");
     }
-  };
-
-  const onTranslate = async (field) => {
-    try {
-      await fillArabic(field, { overwrite: true });
-    } catch {
-      /* error is shown in the form */
-    }
-  };
-
-  const arabicForSave = async () => {
-    const nameAr =
-      draft.nameAr.trim() ||
-      (draft.nameEn.trim() ? await fillArabic("name", { overwrite: false }) : "");
-    const descriptionAr =
-      draft.descriptionAr.trim() ||
-      (draft.descriptionEn.trim()
-        ? await fillArabic("desc", { overwrite: false })
-        : "");
-    return {
-      nameAr: nameAr || draft.nameEn,
-      descriptionAr,
-    };
   };
 
   const onSaveNew = async (e) => {
@@ -376,14 +399,13 @@ export default function AdminPanel({ open, onClose, t }) {
     setBusy(true);
     setError("");
     try {
-      const arabic = await arabicForSave();
       const created = await adminCreateService(
         token,
         {
           nameEn: draft.nameEn,
-          nameAr: arabic.nameAr,
+          nameAr: draft.nameAr || draft.nameEn,
           descriptionEn: draft.descriptionEn,
-          descriptionAr: arabic.descriptionAr,
+          descriptionAr: draft.descriptionAr,
           prices: {
             month: Number(draft.prices.month),
             year: Number(draft.prices.year),
@@ -418,15 +440,14 @@ export default function AdminPanel({ open, onClose, t }) {
     setBusy(true);
     setError("");
     try {
-      const arabic = await arabicForSave();
       const updated = await adminSaveService(
         token,
         selectedId,
         {
           nameEn: draft.nameEn,
-          nameAr: arabic.nameAr,
+          nameAr: draft.nameAr,
           descriptionEn: draft.descriptionEn,
-          descriptionAr: arabic.descriptionAr,
+          descriptionAr: draft.descriptionAr,
           prices: {
             month: Number(draft.prices.month),
             year: Number(draft.prices.year),
@@ -445,7 +466,11 @@ export default function AdminPanel({ open, onClose, t }) {
       notifyServicesUpdated(next);
       setDraft(toDraft(updated));
       setImageFile(null);
-      setImagePreview(updated.imageUrl || "");
+      setImagePreview(
+        updated.imageData
+          ? `data:image/jpeg;base64,${updated.imageData}`
+          : updated.imageUrl || "",
+      );
       showToast(t.adminSaved);
     } catch (err) {
       setError(err.message);
@@ -475,73 +500,6 @@ export default function AdminPanel({ open, onClose, t }) {
       setConfirmDelete(false);
       cancelServiceEdit();
       showToast(t.adminDeleted);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onExportCatalog = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const state = await adminExportState(token);
-      const blob = new Blob([`${JSON.stringify(state, null, 2)}\n`], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "admin-state.json";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      showToast(t.adminExported);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onPickImportFile = (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result || ""));
-        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.services)) {
-          setError(t.adminImportInvalid);
-          return;
-        }
-        pendingImportRef.current = parsed;
-        setConfirmImport(true);
-      } catch {
-        setError(t.adminImportInvalid);
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const confirmImportCatalog = async () => {
-    const payload = pendingImportRef.current;
-    if (!payload) return;
-    setBusy(true);
-    setError("");
-    try {
-      const state = await adminImportState(token, payload);
-      const list = Array.isArray(state?.services) ? state.services : [];
-      setServices(list);
-      cacheRef.current.services = list;
-      cacheRef.current.settings = state?.settings || cacheRef.current.settings;
-      if (state?.settings) setSettingsDraft(toSettingsDraft(state.settings));
-      pendingImportRef.current = null;
-      setConfirmImport(false);
-      showToast(t.adminImported);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -608,10 +566,25 @@ export default function AdminPanel({ open, onClose, t }) {
     }
   };
 
+  async function saveSeasons(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const saved = await adminSaveSettings(token, { seasonal });
+      cacheRef.current.settings = saved;
+      setSeasonal(normalizeSeasonalSettings(saved.seasonal));
+      showToast(t.adminSettingsSaved);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
   if (!open) return null;
 
   const selectedService = services.find((s) => s.id === selectedId);
   const screenTitle =
+    view === "seasons" ? t.adminSeasonalTitle :
+    view === "complaints" ? t.navComplaint :
     view === "dashboard"
       ? t.adminDashboardTitle
       : view === "add"
@@ -629,7 +602,7 @@ export default function AdminPanel({ open, onClose, t }) {
                   : t.adminNavLabel;
 
   const backTarget =
-    view === "add" || view === "edit-menu"
+    ["seasons", "complaints", "add", "edit-menu"].includes(view)
       ? "dashboard"
       : view.startsWith("edit-")
         ? "edit-menu"
@@ -720,10 +693,33 @@ export default function AdminPanel({ open, onClose, t }) {
           </header>
 
           <div className="admin-fs-body">
+            {view === "complaints" && <ComplaintManager ar={document.documentElement.lang === "ar"} token={token} onBack={goDashboard} />}
+            {view === "seasons" && seasonal && (
+              <form onSubmit={saveSeasons} className="admin-editor seasonal-editor">
+                {error && <p className="error-text" role="alert">{error}</p>}
+                {[
+                  ["enabled", t.adminAnimationLabel, { true: t.adminAnimationOn, false: t.adminAnimationOff }],
+                  ["season", t.adminSeasonLabel, t.seasonNames],
+                  ["speed", t.adminSpeedLabel, t.seasonSpeedNames],
+                  ["size", t.adminSizeLabel, t.seasonSizeNames],
+                  ["density", t.adminDensityLabel, t.seasonDensityNames],
+                ].map(([key, label, options]) => (
+                  <label key={key}>{label}
+                    <select value={String(seasonal[key])} disabled={busy} onChange={e =>
+                      setSeasonal({ ...seasonal, [key]: key === "enabled" ? e.target.value === "true" : e.target.value })}>
+                      {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                    </select>
+                  </label>
+                ))}
+                <button className="btn btn-primary" disabled={busy} type="submit">{t.adminSave}</button>
+              </form>
+            )}
             {view === "dashboard" ? (
               <div className="admin-dashboard">
                 <p className="admin-lead">{t.adminDashboardLead}</p>
                 <div className="admin-dashboard-actions">
+                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("seasons")} disabled={!seasonal}>{t.adminSeasonalTitle}</button>
+                  {hasComplaints && <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("complaints")}>{t.navComplaint}</button>}
                   <button type="button" className="btn btn-primary admin-dash-card" onClick={openAdd}>
                     {t.adminAddServices}
                   </button>
@@ -751,7 +747,7 @@ export default function AdminPanel({ open, onClose, t }) {
                     type="file"
                     accept="application/json,.json"
                     hidden
-                    onChange={onPickImportFile}
+                    onChange={onImportCatalog}
                   />
                 </div>
                 {error ? <p className="error-text">{error}</p> : null}
@@ -783,9 +779,6 @@ export default function AdminPanel({ open, onClose, t }) {
                 imagePreview={imagePreview}
                 onPickImage={onPickImage}
                 onTranslate={onTranslate}
-                onAutoTranslate={(field) =>
-                  fillArabic(field, { overwrite: false }).catch(() => {})
-                }
                 translating={translating}
                 onSubmit={onSaveNew}
                 onCancel={goDashboard}
@@ -829,9 +822,6 @@ export default function AdminPanel({ open, onClose, t }) {
                   imagePreview={imagePreview}
                   onPickImage={onPickImage}
                   onTranslate={onTranslate}
-                  onAutoTranslate={(field) =>
-                    fillArabic(field, { overwrite: false }).catch(() => {})
-                  }
                   translating={translating}
                   onSubmit={onSaveEditService}
                   onCancel={cancelServiceEdit}
@@ -1083,34 +1073,6 @@ export default function AdminPanel({ open, onClose, t }) {
           </div>
         </GlassModal>
       ) : null}
-
-      {confirmImport ? (
-        <GlassModal
-          elevated
-          title={t.adminConfirmImportTitle}
-          onClose={() => {
-            pendingImportRef.current = null;
-            setConfirmImport(false);
-          }}
-        >
-          <p className="modal-prose">{t.adminConfirmImportBody}</p>
-          <div className="admin-form-actions">
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={confirmImportCatalog}>
-              {busy ? t.adminWorking : t.adminConfirm}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => {
-                pendingImportRef.current = null;
-                setConfirmImport(false);
-              }}
-            >
-              {t.adminCancel}
-            </button>
-          </div>
-        </GlassModal>
-      ) : null}
     </>
   );
 }
@@ -1122,7 +1084,6 @@ function ServiceForm({
   imagePreview,
   onPickImage,
   onTranslate,
-  onAutoTranslate,
   translating,
   onSubmit,
   onCancel,
@@ -1147,7 +1108,7 @@ function ServiceForm({
       </label>
       {imagePreview ? (
         <div className="admin-image-preview">
-          <img src={imagePreview} alt="" />
+          <img src={serviceImagePreviewSrc(imagePreview, draft)} alt="" />
         </div>
       ) : null}
       <div className="admin-field-head">
@@ -1168,7 +1129,6 @@ function ServiceForm({
         id="admin-name-en"
         value={draft.nameEn}
         onChange={(e) => setDraft((d) => ({ ...d, nameEn: e.target.value }))}
-        onBlur={() => onAutoTranslate?.("name")}
         required
         disabled={disabled}
       />
@@ -1201,7 +1161,6 @@ function ServiceForm({
         onChange={(e) =>
           setDraft((d) => ({ ...d, descriptionEn: e.target.value }))
         }
-        onBlur={() => onAutoTranslate?.("desc")}
         required
         disabled={disabled}
       />
