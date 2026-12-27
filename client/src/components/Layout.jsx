@@ -415,7 +415,7 @@ export default function Layout({ lang, setLang, t }) {
               <Logo className="logo-footer" />
             </strong>
             <p className="footer-meta-line">
-              <span>{ownersText}</span>
+              <span>{t.ownedManagedBy} {ownersText}</span>
               <span className="footer-phones">
                 <span>{lang === "ar" ? "الهاتف" : "Mobile No."}:</span>
                 {whatsappNumbers.map((num, index) => (
