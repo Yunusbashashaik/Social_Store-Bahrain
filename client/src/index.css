@@ -3653,11 +3653,14 @@ body.rtl .catalog-search { margin-left: 0; margin-right: auto; }
 
 /* Desktop-site mode on touch devices: show the entire wide artwork without cropping.
    Normal mobile and mouse-driven laptop layouts retain their existing rules. */
-@media (min-width: 781px) and (hover: none) and (pointer: coarse) {
+@media (min-width: 781px) and (any-pointer: coarse) and (orientation: portrait),
+       (min-width: 781px) and (hover: none) and (pointer: coarse),
+       (min-width: 781px) and (orientation: portrait) {
   .hero-banner-media {
     inset-inline: 3.4%;
-    background-size: contain;
-    background-position: center center;
+    background-size: 100% 100%, contain;
+    background-position: center center, center center;
+    background-repeat: no-repeat;
     transform: none !important;
   }
 }
