@@ -125,3 +125,11 @@ After a push to **`main`**, wait 1–2 minutes, then open:
 **https://yunusbashashaik.github.io/Social_Store-Bahrain/**
 
 The homepage catalog is loaded from the Node API. Factory names in `shared/defaultServices.js` are **not** inserted in production. Custom names survive Node restarts because they are mirrored locally and to GitHub `catalog-backup/admin-state.json`. Keep admin data in `~/social-store-bahrain-data/` (or `DATA_DIR` / `/local/social-store-bahrain-data`). Do **not** upload over that folder when you deploy code.
+
+### Theme customization (Bahrain)
+
+Admin → Theme Customization provides the original website design and seven full-site presets (Liquid Crystal, Aurora Flow, Holographic Prism, Soft Clay, Cosmic Nebula, Editorial Luxe and Frosted Jade), eight independent subscription-card and footer presets, and five button hover effects. Preview and reset independently, or reset all appearance controls. Save & Apply uses the existing settings store and never replaces the catalog, prices, contact details, seasonal preferences or original Bahrain artwork. A full-site theme selects matching wallpapers and animated footer scenery unless an independent override is enabled.
+
+Each new wallpaper uses a distinct illustrated Manama waterfront entertainment room with Bahrain's flag and the service tiles. The original aspect ratio is preserved in 900 × 462, 1800 × 925 and 3840 × 1973 WebP assets. New art was generated at 1774 × 887 and upscaled for wide/high-DPI screens; the original native 6400 × 3288 artwork remains unchanged. The animated intro is skippable, respects reduced-motion and offers Normal, Slow (default) and Cinematic speeds. Mobile footer animation stays in a dedicated band below contact details.
+
+The existing Add/Edit Services form supports the independent Popular badge and New Year Offer. New Year uses the same expiry behavior as existing Eid/Special offers: the expired offer listing is hidden from the public store but remains in Admin. No new App Secrets or tables are required. The startup migration adds only a default-false Popular flag where missing; theme values use existing settings records.

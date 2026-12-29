@@ -1,3 +1,4 @@
+import { normalizePopular } from "../../../shared/themeCustomization.js";
 import { persistAdminState } from "../db/persist.js";
 import { getDb } from "../db/connection.js";
 import {
@@ -26,6 +27,7 @@ function rowToService(row) {
     prices: { month, year },
     imageUrl: row.image_url || null,
     outOfStock,
+    popular: Boolean(row.popular),
     offerType,
     offerExpiresAt: offerType === OFFER_TYPES.NONE ? null : row.offer_expires_at || null,
     sortOrder: row.sort_order,
@@ -116,11 +118,11 @@ export function insertService(data, options = {}) {
     `INSERT INTO services (
       id, icon, accent, type_en, type_ar, name_en, name_ar,
       description_en, description_ar, price_month, price_year,
-      image_url, out_of_stock, offer_type, offer_expires_at, sort_order, updated_at
+      image_url, out_of_stock, popular, offer_type, offer_expires_at, sort_order, updated_at
     ) VALUES (
       @id, @icon, @accent, @typeEn, @typeAr, @nameEn, @nameAr,
       @descriptionEn, @descriptionAr, @priceMonth, @priceYear,
-      @imageUrl, @outOfStock, @offerType, @offerExpiresAt, @sortOrder, datetime('now')
+      @imageUrl, @outOfStock, @popular, @offerType, @offerExpiresAt, @sortOrder, datetime('now')
     )`,
   ).run({
     id: data.id,
@@ -136,6 +138,7 @@ export function insertService(data, options = {}) {
     priceYear: year,
     imageUrl: data.imageUrl || null,
     outOfStock: outOfStock ? 1 : 0,
+    popular: normalizePopular(data.popular) ? 1 : 0,
     offerType: offer.offerType,
     offerExpiresAt: offer.offerExpiresAt,
     sortOrder,
@@ -186,6 +189,7 @@ export function updateService(id, patch, options = {}) {
     priceMonth: outOfStock ? 0 : nextPrices.month,
     priceYear: outOfStock ? 0 : nextPrices.year,
     outOfStock: outOfStock ? 1 : 0,
+    popular: normalizePopular(patch.popular, current.popular) ? 1 : 0,
     offerType: offer.offerType,
     offerExpiresAt: offer.offerExpiresAt,
     sortOrder:
@@ -207,6 +211,7 @@ export function updateService(id, patch, options = {}) {
         price_month = @priceMonth,
         price_year = @priceYear,
         out_of_stock = @outOfStock,
+        popular = @popular,
         offer_type = @offerType,
         offer_expires_at = @offerExpiresAt,
         sort_order = @sortOrder,

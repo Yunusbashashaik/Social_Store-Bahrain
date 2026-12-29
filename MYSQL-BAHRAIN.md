@@ -53,3 +53,9 @@ For PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED, leave the injected connection credentials 
 - If the managed endpoint requires a non-TLS client connection, obtain its MySQL caching_sha2_password RSA public key from GoDaddy over a trusted channel and set DB_SERVER_PUBLIC_KEY to that PEM. This protects the password exchange only. Keep DB_SSL_CA unset and DB_SSL unset for this mode. Update the key when the host rotates it.
 - PEM values can use real line breaks or literal backslash-n sequences. Never paste a private key. TLS takes precedence. Do not enable unverified key retrieval or disable certificate validation.
 - Verify Preview health and all catalog rows before applying the same connection option to Publish. Do not sync setup-only flags. No import or schema change is needed.
+
+## Theme customization and service badges
+
+Existing database credentials and connection mode remain unchanged. Startup adds the `services.popular` column with default zero only when missing; existing rows and prices remain untouched. Full-site, card, footer and button-hover preferences use existing settings records. No new App Secrets, tables, catalog import or database reset are needed.
+
+Use GoDaddy Preview to verify the new appearance before publishing. If Preview and Published share the same database, changing settings or services in Preview can affect live visitors. Export a catalog backup before testing edits, and restore the desired settings afterward. A source commit does not alter the hosted database by itself.

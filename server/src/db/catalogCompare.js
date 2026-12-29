@@ -1,3 +1,6 @@
+import { normalizeCardTheme, normalizeFooterTheme, normalizePopular } from "../../../shared/themeCustomization.js";
+import { normalizeButtonHover } from "../../../shared/buttonHover.js";
+import { normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { DEFAULT_SERVICES } from "../config/defaultServices.js";
 import { DEFAULT_SETTINGS } from "../config/defaults.js";
 
@@ -11,6 +14,10 @@ export function settingsSignature(settings) {
     ownersEn: value.ownersEn,
     ownersAr: value.ownersAr,
     socialLinks: value.socialLinks,
+    cardTheme: normalizeCardTheme(value.cardTheme),
+    footerTheme: normalizeFooterTheme(value.footerTheme),
+    buttonHover: normalizeButtonHover(value.buttonHover),
+    websiteTheme: normalizeWebsiteTheme(value.websiteTheme),
   });
 }
 
@@ -36,6 +43,7 @@ function serviceSignature(service) {
     String(service.descriptionEn || ""),
     String(service.descriptionAr || ""),
     outOfStock,
+    normalizePopular(service.popular) ? 1 : 0,
     String(service.offerType || "none"),
     String(service.offerExpiresAt || ""),
   ].join("|");
@@ -109,6 +117,7 @@ export function rowToAdminService(row) {
         year: Number(row.prices?.year ?? row.price_year ?? 0),
       },
       outOfStock: Boolean(row.outOfStock ?? row.out_of_stock),
+      popular: normalizePopular(row.popular),
       offerType: row.offerType || row.offer_type || "none",
       offerExpiresAt: row.offerExpiresAt || row.offer_expires_at || null,
       imageUrl: row.imageUrl ?? row.image_url ?? null,
@@ -131,6 +140,7 @@ export function rowToAdminService(row) {
     },
     imageUrl: row.image_url || null,
     outOfStock: Boolean(row.out_of_stock),
+    popular: normalizePopular(row.popular),
     offerType: row.offer_type || "none",
     offerExpiresAt: row.offer_expires_at || null,
     sortOrder: row.sort_order,

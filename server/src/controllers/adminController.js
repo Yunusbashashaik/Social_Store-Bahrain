@@ -114,6 +114,7 @@ export function createAdminService(req, res) {
       descriptionAr: String(body.descriptionAr || "").trim(),
       prices,
       outOfStock: parseOutOfStock(body),
+      popular: body.popular,
       imageUrl,
       icon: body.icon || "✨",
       accent: body.accent || "#38bdf8",
@@ -143,6 +144,7 @@ export function updateAdminService(req, res) {
       typeAr: body.typeAr,
       prices: parseBodyPrices(body),
       outOfStock: parseOutOfStock(body),
+      popular: body.popular,
       ...parseOfferFields(body),
     };
 
