@@ -395,8 +395,21 @@ body.rtl .home-main .hero-copy .hero-trust li{--trust-mask-dir:to left;}
   z-index:-1;pointer-events:none;
   -webkit-mask-image:var(--trust-panel-mask);mask-image:var(--trust-panel-mask);
 }
-@media(max-width:780px){
+/* Desktop, tablet and mobile desktop-site all use the same elegant stacked
+   benefits. Preserve the existing compact three-column native-phone layout. */
+@media(min-width:601px){
+  .home-main .hero-copy .hero-trust{
+    grid-template-columns:minmax(0,1fr);
+    gap:.5rem;
+  }
   .home-main .hero-copy .hero-trust li{
-    --trust-panel-mask:linear-gradient(var(--trust-mask-dir),#000 0%,#000 42%,rgba(0,0,0,.82) 61%,rgba(0,0,0,.22) 86%,transparent 100%);
+    width:100%;max-width:100%;padding:7px 6px;overflow-wrap:anywhere;
+  }
+  .home-main .hero-copy .hero-trust-icon{width:30px;height:30px;}
+}
+/* Retain more glass under compact phone labels, without fading text or icons. */
+@media(max-width:600px){
+  .home-main .hero-copy .hero-trust li{
+    --trust-panel-mask:linear-gradient(var(--trust-mask-dir),#000 0%,#000 50%,rgba(0,0,0,.82) 65%,rgba(0,0,0,.22) 78%,transparent 100%);
   }
 }
