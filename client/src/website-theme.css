@@ -522,3 +522,70 @@ html:not([data-website-theme]) .home-main .hero-actions .btn-outline:not([data-b
 @media(min-width:1101px) {
   .home-main .hero-copy .hero-tagline {max-width:min(37ch,90%);}
 }
+
+/* Follow the website palette even in Original: sapphire glass, titanium-gold
+   reflections and the warm accents of the approved Golden Titanium wallpaper.
+   Explicit card override, size/layout controls and product artwork stay intact. */
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription{
+  --neon:#d8ac68;--liquid:#78b9ff;--soft:#d8ac68;
+  background:radial-gradient(ellipse at 95% 0%,#c18b4140,transparent 60%),linear-gradient(145deg,#1b3558,#0a1529 53%,#15233c)!important;
+  border:1px solid #d8ac6880!important;border-radius:22px!important;
+  box-shadow:inset 0 1px 1px #fff1cc40,inset 0 0 18px #85baff12,0 6px 18px #0008!important;
+  color:#f4f8ff!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription::before{
+  inset:0!important;width:100%!important;height:100%!important;translate:none!important;rotate:none!important;
+  transform:none!important;animation:none!important;filter:none!important;box-shadow:none!important;border:0!important;
+  background:radial-gradient(ellipse 125% 56% at 1% -4%,transparent 90%,#a3d0ff58 93%,transparent 97%),radial-gradient(ellipse 140% 60% at 100% 110%,transparent 88%,#e6bd773f 94%,transparent 98%),linear-gradient(150deg,#ffffff10,transparent 40%,#d8ac680d)!important;
+  opacity:1!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription::after{display:none!important;}
+html:not([data-website-theme]):not([data-website-card-override="true"]) .home-main .service-card .service-card-name{
+  color:#f3f8ff!important;text-shadow:none!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) .home-main .service-card :is(.service-card-type,.service-price-label,.service-price-meta){
+  color:#baccdf!important;text-shadow:none!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) .home-main .service-card .price-tag{color:#f6c77e!important;text-shadow:none!important;}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription .service-icon-mark{
+  border-color:#d8ac6880!important;box-shadow:0 3px 12px #0008,0 0 8px #8ec6ff33!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription .btn.btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){
+  background:linear-gradient(135deg,#244f95,#143f84 55%,#092d64)!important;color:#fff!important;border:1px solid #d8ac68!important;
+  border-radius:999px!important;box-shadow:inset 0 1px 1px #ffffff36,0 3px 10px #00296a88!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription .btn.btn-view-plans:disabled{
+  background:#1e2a3a!important;color:#c8d4e3!important;border-color:#65738a!important;box-shadow:none!important;
+}
+
+/* Original plan dialog follows the same sapphire and warm gold palette. */
+html:not([data-website-theme]) body .glass-modal.subscription-plan-glass{
+  background:radial-gradient(ellipse at top right,#334361,transparent 65%),linear-gradient(145deg,#172e4a,#091529 70%)!important;
+  border:1px solid #d8ac6880!important;box-shadow:inset 0 0 24px #d8ac6812,0 14px 38px #0009!important;color:#f3f8ff!important;
+}
+html:not([data-website-theme]) .subscription-plan-glass :is(.view-plans-desc,.neon-plan-options button,.glass-modal-close){
+  background:#11243b!important;border-color:#d8ac685a!important;color:#eaf2fc!important;
+}
+html:not([data-website-theme]) .subscription-plan-glass :is(.service-card-type,.neon-plan-label,.choose-plan-title){color:#eaf2fc!important;}
+html:not([data-website-theme]) .subscription-plan-glass .plan-price{color:#f6c77e!important;}
+html:not([data-website-theme]) .subscription-plan-glass .neon-plan-options button.active{
+  border:2px solid #e6bd77!important;background:linear-gradient(125deg,#26466e,#122a4b)!important;box-shadow:0 0 12px #d8ac682c!important;
+}
+html:not([data-website-theme]) .subscription-plan-glass .active .neon-plan-label i{
+  border-color:#d8ac68;background:#fff0ce;box-shadow:0 0 6px #d8ac6855;
+}
+html:not([data-website-theme]) .subscription-plan-glass .btn-add-cart:not(:disabled):not([data-button-hover="liquid"]){
+  background:linear-gradient(135deg,#244f95,#143f84 55%,#092d64)!important;color:#fff!important;border-color:#d8ac68!important;box-shadow:0 0 12px #d8ac682b!important;
+}
+/* Every non-original theme also controls small decorative accents while genuine
+   service logo images remain unfiltered. */
+html[data-website-theme]:not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription{
+  --neon:var(--t-a);--liquid:var(--t-a);--soft:var(--t-b);
+}
+html[data-website-theme]:not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription .service-icon-mark{
+  border-color:color-mix(in srgb,var(--t-border) 72%,transparent)!important;
+  box-shadow:0 3px 10px #0004,0 0 7px color-mix(in srgb,var(--t-a) 24%,transparent)!important;
+}
+html[data-website-theme] .subscription-plan-glass .active .neon-plan-label i{
+  border-color:var(--t-a);background:var(--t-text);box-shadow:0 0 6px color-mix(in srgb,var(--t-a) 55%,transparent);
+}
