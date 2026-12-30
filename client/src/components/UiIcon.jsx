@@ -11,6 +11,35 @@ export function UiIcon({ name, className = "ui-icon" }) {
     focusable: false,
   };
 
+  // Reuse the storefront line icon system on admin controls and help forms.
+  const extra = {
+    plus:"M12 5v14M5 12h14M4 4h16v16H4z",
+    edit:"M13 5H5v14h14v-8M11 13l1-4 7-7 3 3-7 7-4 1z",
+    season:"M12 2v20M2 12h20M5 5l14 14M19 5 5 19M12 7l3-3M12 7 9 4M12 17l3 3M12 17l-3 3",
+    palette:"M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 2-2c0-1-.5-1.4-.5-2.2 0-1 1-1.8 2.1-1.8h1.5A2.9 2.9 0 0 0 21 12a9 9 0 0 0-9-9zM7.5 10h.01M11 7h.01M16 8h.01M7.5 15h.01",
+    message:"M4 4h16v13H9l-5 4V4zM8 8h8M8 12h6",
+    download:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+    upload:"M12 15V3m-5 5 5-5 5 5M4 16v5h16v-5",
+    mail:"M3 5h18v14H3zM3 6l9 7 9-7",
+    phone:"M5 3h4l2 5-3 2c1.5 3 3.8 5.3 6.8 6.8l2-3 5 2v4c-1 1-2 2-4 2C9 20 4 15 3 7c0-2 1-3 2-4z",
+    user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v2",
+    info:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 8v5m0-9h.01",
+    back:"M19 12H5m6-6-6 6 6 6",next:"M5 12h14m-6-6 6 6-6 6",
+    logout:"M11 5H4v14h7m2-7h9m-4-4 4 4-4 4",
+    check:"M5 12l4 4L19 6",save:"M4 3h13l3 3v15H4zM8 3v7h8V3M8 21v-7h8v7",
+    close:"m6 6 12 12M18 6 6 18",trash:"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6",
+    image:"M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M16 8h.01",
+    translate:"M3 5h12M9 3v2M5 8c2 4 5 6 9 8M13 5c0 5-3 9-8 11M15 20l4-10 4 10m-6-4h4",
+    desktop:"M3 4h18v13H3zM12 17v4m-5 0h10",mobile:"M7 2h10v20H7zM11 19h2",
+    play:"M7 4v16l14-8-14-8z",reset:"M5 8a8 8 0 1 1-1 9M5 3v5h5",
+    spark:"M12 2l2.8 6.2L21 11l-6.2 2.8L12 20l-2.8-6.2L3 11l6.2-2.8L12 2zM20 3v4m-2-2h4",
+    clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l4 2",
+    resize:"M4 10V4h6M14 20h6v-6M4 4l7 7m9 9-7-7",
+    layers:"m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5",
+    file:"M5 3h10l4 4v14H5zM15 3v5h4M9 12h6m-6 4h6",
+  };
+  if (extra[name]) return <svg {...common}><path d={extra[name]} /></svg>;
+
   switch (name) {
     case "tag":
       return (

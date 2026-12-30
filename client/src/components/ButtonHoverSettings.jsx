@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useRef } from "react";
 import { BUTTON_HOVER_EFFECTS } from "@shared/buttonHover.js";
 import { installButtonHoverEffects } from "../lib/buttonHoverEffects.js";
@@ -20,8 +21,8 @@ export default function ButtonHoverSettings({ value, setValue, lang, busy, onSav
           </button>)}
         </div>
         <div className="theme-actions">
-          <button className="btn btn-ghost" type="button" onClick={onReset} disabled={busy}>{say(lang,"Reset Button Effects","إعادة ضبط تأثيرات الأزرار")}</button>
-          <button className="btn btn-primary" type="button" onClick={onSave} disabled={busy}>{busy?t.adminWorking:say(lang,"Save & Apply","حفظ وتطبيق")}</button>
+          <button className="btn btn-ghost" type="button" onClick={onReset} disabled={busy}><UiIcon name="reset" />{say(lang,"Reset Button Effects","إعادة ضبط تأثيرات الأزرار")}</button>
+          <button className="btn btn-primary" type="button" onClick={onSave} disabled={busy}><UiIcon name="save" />{busy?t.adminWorking:say(lang,"Save & Apply","حفظ وتطبيق")}</button>
         </div>
       </div>
       <div className="theme-panel theme-preview-panel button-hover-preview" ref={previewRef}>
@@ -38,10 +39,10 @@ export default function ButtonHoverSettings({ value, setValue, lang, busy, onSav
           <small>{say(lang,"Menu unchanged","القائمة دون تغيير")}</small>
         </div>
         <div className="button-hover-samples">
-          <button type="button" className="btn btn-primary hover-preview-action">{t.heroCta}</button>
-          <button type="button" className="btn btn-outline hover-preview-action">{t.viewPlans} →</button>
-          <button type="button" className="btn btn-primary hover-preview-action">{say(lang,"Add to Cart","أضف إلى السلة")}</button>
-          <button type="button" className="btn btn-whatsapp hover-preview-action">{t.order}</button>
+          <button type="button" className="btn btn-primary hover-preview-action"><UiIcon name="grid" />{t.heroCta}</button>
+          <button type="button" className="btn btn-outline hover-preview-action"><UiIcon name="file" />{t.viewPlans} →</button>
+          <button type="button" className="btn btn-primary hover-preview-action"><UiIcon name="cart" />{say(lang,"Add to Cart","أضف إلى السلة")}</button>
+          <button type="button" className="btn btn-whatsapp hover-preview-action"><UiIcon name="whatsapp" />{t.order}</button>
         </div>
         <p className="theme-hint">{say(lang,"Your existing button sizes, menu, prices and catalog remain unchanged. Save to apply; reset restores the original buttons.","تبقى أحجام الأزرار والقائمة والأسعار والكتالوج كما هي. احفظ للتطبيق أو أعد الضبط لاستعادة الأصل.")}</p>
       </div>

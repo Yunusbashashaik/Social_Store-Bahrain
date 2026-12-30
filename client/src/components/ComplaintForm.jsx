@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { UiIcon } from "./UiIcon.jsx";
 import { useSettings } from "../context/SettingsContext.jsx";
 
 const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
@@ -321,8 +322,8 @@ export default function ComplaintForm({ t }) {
     <>
       <form className="complaint-form" onSubmit={onSubmit} noValidate>
         <label>
-          <span>
-            {t.fullName}
+          <span className="complaint-field-label">
+            <UiIcon name="user" />{t.fullName}
             <RequiredMark />
           </span>
           <input
@@ -335,8 +336,8 @@ export default function ComplaintForm({ t }) {
           />
         </label>
         <label>
-          <span>
-            {t.phone}
+          <span className="complaint-field-label">
+            <UiIcon name="phone" />{t.phone}
             <RequiredMark />
           </span>
           <input
@@ -351,8 +352,8 @@ export default function ComplaintForm({ t }) {
           />
         </label>
         <label>
-          <span>
-            {t.subject}
+          <span className="complaint-field-label">
+            <UiIcon name="file" />{t.subject}
             <RequiredMark />
           </span>
           <input
@@ -364,8 +365,8 @@ export default function ComplaintForm({ t }) {
           />
         </label>
         <label>
-          <span>
-            {t.details}
+          <span className="complaint-field-label">
+            <UiIcon name="message" />{t.details}
             <RequiredMark />
           </span>
           <textarea
@@ -377,11 +378,11 @@ export default function ComplaintForm({ t }) {
           />
         </label>
         <label>
-          <span>
-            {t.screenshot}
+          <span className="complaint-field-label">
+            <UiIcon name="image" />{t.screenshot}
             <RequiredMark />
           </span>
-          <span ref={fileSlotRef}>
+          <span className="complaint-file-slot" ref={fileSlotRef}>
             <input
               ref={fileInputRef}
               required
@@ -399,12 +400,13 @@ export default function ComplaintForm({ t }) {
           </p>
         ) : null}
         <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? t.complaintSending || t.submit : t.submit}
+          <UiIcon name="message" />{submitting ? t.complaintSending || t.submit : t.submit}
         </button>
       </form>
       {success ? (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal">
+          <div className="modal complaint-result-dialog">
+            <span className="info-emblem"><UiIcon name="check" /></span>
             <h3>{t.successTitle}</h3>
             <p>{t.successBody}</p>
             <button
@@ -412,7 +414,7 @@ export default function ComplaintForm({ t }) {
               className="btn btn-primary"
               onClick={() => setSuccess(false)}
             >
-              {t.close}
+              <UiIcon name="close" />{t.close}
             </button>
           </div>
         </div>

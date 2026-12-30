@@ -20,6 +20,7 @@ import ComplaintForm from "./ComplaintForm.jsx";
 import CartPopup from "./CartPopup.jsx";
 import GlassModal from "./GlassModal.jsx";
 import Logo from "./Logo.jsx";
+import { UiIcon } from "./UiIcon.jsx";
 import OwnerBlock from "./OwnerBlock.jsx";
 import SocialLinks from "./SocialLinks.jsx";
 import { useCart } from "../cart/CartContext.jsx";
@@ -506,7 +507,7 @@ export default function Layout({ lang, setLang, t }) {
       </footer>
 
       {modal === "how" ? (
-        <GlassModal title={t.howTitle} onClose={closeModal}>
+        <GlassModal title={t.howTitle} onClose={closeModal} className="info-dialog how-dialog">
           <ol className="how-steps">
             {t.howSteps.map((step) => (
               <li key={step.title}>
@@ -519,15 +520,16 @@ export default function Layout({ lang, setLang, t }) {
       ) : null}
 
       {modal === "about" ? (
-        <GlassModal title={t.aboutTitle} onClose={closeModal}>
-          <p className="modal-prose">{aboutText || t.brandIntro}</p>
-          <OwnerBlock label={t.adminOwnerBlock} text={ownersText} />
+        <GlassModal title={t.aboutTitle} onClose={closeModal} className="info-dialog about-dialog">
+          <div className="info-brand-panel"><Logo className="about-store-logo" /><span className="info-emblem"><UiIcon name="info" /></span></div>
+          <div className="info-copy-panel"><p className="modal-prose">{aboutText || t.brandIntro}</p></div>
+          <div className="info-owner-panel"><UiIcon name="users" /><OwnerBlock label={t.adminOwnerBlock} text={ownersText} /></div>
           <SocialLinks t={t} />
         </GlassModal>
       ) : null}
 
       {modal === "contact" ? (
-        <GlassModal title={t.contactTitle} onClose={closeModal}>
+        <GlassModal title={t.contactTitle} onClose={closeModal} className="info-dialog contact-dialog">
           <div className="contact-details">
             <OwnerBlock label={t.adminOwnerBlock} text={ownersText} />
             <ul>
@@ -552,8 +554,8 @@ export default function Layout({ lang, setLang, t }) {
       ) : null}
 
       {modal === "complaint" ? (
-        <GlassModal title={t.complaintTitle} onClose={closeModal} wide>
-          <p className="modal-prose complaint-modal-lead">{t.complaintLead}</p>
+        <GlassModal title={t.complaintTitle} onClose={closeModal} wide className="info-dialog complaint-dialog">
+          <div className="info-copy-panel complaint-intro"><span className="info-emblem"><UiIcon name="message" /></span><p className="modal-prose complaint-modal-lead">{t.complaintLead}</p></div>
           <ComplaintForm t={t} />
         </GlassModal>
       ) : null}
