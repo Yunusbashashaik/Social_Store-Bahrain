@@ -1,7 +1,10 @@
-/* Existing Bahrain card/footer styles remain the exact default. Only opted-in settings activate overrides. */
+/* Independent card designs use the same transparent modern glass material in the editor and storefront. */
 body .card.service-card.neon-subscription[data-card-custom="true"]{
-  --theme-tint:color-mix(in srgb,var(--theme-card-primary) var(--theme-card-brightness),#101429);
-  background:linear-gradient(150deg,var(--theme-tint),#080c1b 54%,color-mix(in srgb,var(--theme-card-secondary) var(--theme-card-brightness),#11152a))!important;
+  --theme-tint:color-mix(in srgb,var(--theme-card-primary) var(--theme-card-brightness),#152137);
+  --theme-tint2:color-mix(in srgb,var(--theme-card-secondary) var(--theme-card-brightness),#14233a);
+  --theme-card-solid-bg:linear-gradient(145deg,var(--theme-tint),#0b172a 54%,var(--theme-tint2));
+  background:linear-gradient(145deg,color-mix(in srgb,var(--theme-tint) var(--theme-card-coverage),transparent),color-mix(in srgb,#081526 var(--theme-card-coverage),transparent) 54%,color-mix(in srgb,var(--theme-tint2) var(--theme-card-coverage),transparent))!important;
+  color:#f4f8ff!important;
   border-color:color-mix(in srgb,var(--theme-card-accent) 65%,#d9e4ff)!important;
   box-shadow:inset 0 0 var(--theme-card-glow-radius) color-mix(in srgb,var(--theme-card-accent) 26%,transparent),0 4px 14px #0005!important;
 }
@@ -10,23 +13,31 @@ body .card.service-card.neon-subscription[data-card-custom="true"][data-card-the
 }
 body .card.service-card.neon-subscription[data-card-custom="true"]::before{
   inset:-10%!important;width:120%!important;height:120%!important;
-  background:radial-gradient(ellipse at 5% 10%,color-mix(in srgb,var(--theme-card-primary) 80%,white),transparent 36%),radial-gradient(ellipse at 100% 86%,color-mix(in srgb,var(--theme-card-secondary) 76%,white),transparent 40%),radial-gradient(ellipse at 90% 12%,var(--theme-card-secondary),transparent 35%)!important;
-  filter:blur(var(--theme-card-blur))!important;opacity:var(--theme-card-intensity)!important;
+  background:radial-gradient(ellipse at 5% 10%,color-mix(in srgb,var(--theme-card-primary) 25%,transparent),transparent 36%),radial-gradient(ellipse at 100% 86%,color-mix(in srgb,var(--theme-card-secondary) 24%,transparent),transparent 40%),radial-gradient(ellipse at 90% 12%,color-mix(in srgb,var(--theme-card-secondary) 17%,transparent),transparent 35%)!important;
+  filter:none!important;opacity:calc(.3 + var(--theme-card-intensity)*.55)!important;
   animation:bahrain-custom-card-sheen var(--theme-card-duration) ease-in-out infinite alternate!important;
   transform:none!important;
 }
 body .card.service-card.neon-subscription[data-card-custom="true"]::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  background:rgba(6,10,22,var(--theme-card-transparency));display:block;
+  background:none;display:none!important;
 }
+body .card.service-card.neon-subscription[data-card-custom="true"][data-card-theme="original"]{
+  --neon:#d8ac68;--liquid:#79b9ff;--soft:#d8ac68;
+  border-color:color-mix(in srgb,var(--theme-card-primary) 70%,#e6cc9e)!important;
+}
+body .card.service-card.neon-subscription[data-card-custom="true"] :is(.service-card-name,.price-tag){color:#f4f8ff!important;text-shadow:0 1px 3px #081526!important;}
+body .card.service-card.neon-subscription[data-card-custom="true"] :is(.service-card-type,.service-price-label,.service-price-meta){color:#d1ddeb!important;text-shadow:0 1px 3px #081526!important;}
+body .card.service-card.neon-subscription[data-card-custom="true"][data-card-theme="original"] .price-tag{color:#f6c77e!important;}
+body .card.service-card.neon-subscription[data-card-custom="true"][data-card-theme="original"] .btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){background:linear-gradient(135deg,#244f95,#143f84 55%,#092d64)!important;border-color:var(--theme-card-primary)!important;}
 @keyframes bahrain-custom-card-sheen{from{translate:-4% -2%;rotate:-4deg}to{translate:4% 3%;rotate:4deg}}
-body .card.service-card.neon-subscription[data-card-custom="true"] .btn-view-plans:not(:disabled){
+body .card.service-card.neon-subscription[data-card-custom="true"] .btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){
   background:linear-gradient(180deg,color-mix(in srgb,var(--theme-card-accent) 65%,#222a43),color-mix(in srgb,var(--theme-card-accent) 44%,#0d1430))!important;
   border-color:color-mix(in srgb,var(--theme-card-accent) 55%,white)!important;
   box-shadow:0 0 var(--theme-card-glow-radius) color-mix(in srgb,var(--theme-card-accent) 42%,transparent)!important;
 }
-body .card.service-card.neon-subscription[data-card-custom="true"][data-card-button="glass"] .btn-view-plans:not(:disabled){background:#ffffff16!important;}
-body .card.service-card.neon-subscription[data-card-custom="true"][data-card-button="solid"] .btn-view-plans:not(:disabled){background:color-mix(in srgb,var(--theme-card-accent) 60%,#122043)!important;}
+body .card.service-card.neon-subscription[data-card-custom="true"][data-card-button="glass"] .btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){background:#ffffff16!important;}
+body .card.service-card.neon-subscription[data-card-custom="true"][data-card-button="solid"] .btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){background:color-mix(in srgb,var(--theme-card-accent) 60%,#122043)!important;}
 body .card.service-card.neon-subscription[data-card-glow="false"]{box-shadow:0 4px 12px #0005!important;}
 body .card.service-card.neon-subscription[data-card-glow="false"] .btn-view-plans{box-shadow:none!important;}
 body .card.service-card.neon-subscription[data-card-motion="false"]::before,

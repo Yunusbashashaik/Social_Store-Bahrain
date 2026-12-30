@@ -1,15 +1,29 @@
 import { CARD_THEMES, DEFAULT_CARD_THEME, normalizeCardTheme, normalizeFooterTheme, isOriginalTheme } from "@shared/themeCustomization.js";
 
 const geometry = new Set(["layout","sizeMode","width","height"]);
-export function cardAppearance(value) {
+// The saved whole-site selection is authoritative. Matching keeps only the
+// independently adjustable geometry; visual controls display current defaults.
+export function cardFollowsWebsite(value, websiteTheme) {
+  // Legacy no-op saves could leave an Original override enabled with nothing
+  // but default visual values. Render the new Original look in that case,
+  // without erasing the saved flag, geometry or actual customized selections.
+  if (!websiteTheme?.cardOverride) return true;
   const theme = normalizeCardTheme(value);
+  return (!websiteTheme.theme || websiteTheme.theme==="original") &&
+    Object.keys(DEFAULT_CARD_THEME).every(key=>geometry.has(key)||theme[key]===DEFAULT_CARD_THEME[key]);
+}
+export function effectiveCardTheme(value, matching) {
+  const theme = normalizeCardTheme(value);
+  return matching ? {...DEFAULT_CARD_THEME, ...Object.fromEntries([...geometry].map(key=>[key,theme[key]]))} : theme;
+}
+export function cardAppearance(value, matching = false) {
+  const theme = effectiveCardTheme(value, matching);
   const palette = CARD_THEMES.find(item => item.id === theme.theme).colors;
-  const changed = Object.keys(DEFAULT_CARD_THEME).some(key => !geometry.has(key) && theme[key] !== DEFAULT_CARD_THEME[key]);
   const accent = theme.color === "theme" ? theme.colorValue : "var(--brand)";
-  const p1 = theme.theme === "original" ? accent : palette[0];
-  const p2 = theme.theme === "original" ? accent : palette[1];
+  const p1 = theme.theme === "original" ? `color-mix(in srgb,${accent} 22%,#f6c77e)` : palette[0];
+  const p2 = theme.theme === "original" ? `color-mix(in srgb,${accent} 22%,#79b9ff)` : palette[1];
   return {
-    "data-card-custom": String(changed), "data-card-theme": theme.theme,
+    "data-card-match": String(matching), "data-card-custom": String(!matching), "data-card-theme": theme.theme,
     "data-card-layout": theme.layout, "data-card-size": theme.sizeMode,
     "data-card-motion": String(theme.animation), "data-card-glow": String(theme.glow),
     "data-card-hover": String(theme.hover), "data-card-button": theme.button,
@@ -22,7 +36,7 @@ export function cardAppearance(value) {
       "--theme-card-blur": theme.blur + "px",
       "--theme-card-glow": theme.glowStrength / 100,
       "--theme-card-glow-radius": 3 + theme.glowStrength * 0.22 + "px",
-      "--theme-card-transparency": (100-theme.transparency) / 500,
+      "--theme-card-coverage": (22 + (100-theme.transparency) * .40) + "%",
     },
   };
 }

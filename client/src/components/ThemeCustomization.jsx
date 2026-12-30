@@ -9,7 +9,7 @@ import ButtonHoverSettings from "./ButtonHoverSettings.jsx";
 import WebsiteThemeSettings from "./WebsiteThemeSettings.jsx";
 import { DEFAULT_WEBSITE_THEME, normalizeWebsiteTheme } from "@shared/websiteTheme.js";
 import { isExpiredOffer } from "@shared/offers.js";
-import { cardGridAppearance, footerAppearance } from "../lib/themeAppearance.js";
+import { cardGridAppearance, footerAppearance, effectiveCardTheme, cardFollowsWebsite } from "../lib/themeAppearance.js";
 import ServiceCard from "./ServiceCard.jsx";
 import FooterAtmosphere from "./FooterAtmosphere.jsx";
 import Logo from "./Logo.jsx";
@@ -24,8 +24,12 @@ const sizeModes = [["auto","Original auto size","الحجم الأصلي الت�
 const modes = [["brand","Brand-specific","لون العلامة التجارية"],["theme","Theme colour","لون التصميم"]];
 const buttons = [["glass","Glass","زجاجي"],["gradient","Gradient","متدرج"],["solid","Solid","لون ثابت"]];
 const opts = themes => themes.map(({id,en,ar})=>[id,en,ar]);
+const matchingChoice = {id:"website",en:"Match current website theme",ar:"مطابقة تصميم الموقع الحالي",colors:["var(--t-a)","var(--t-b)"]};
+const cardChoices = [matchingChoice,...CARD_THEMES.map(item=>item.id==="original"?{...item,colors:["#f6c77e","#79b9ff"]}:item)];
+const geometryFields = new Set(["layout","sizeMode","width","height"]);
+const withGeometry = (base, draft) => ({...base,...Object.fromEntries([...geometryFields].map(key=>[key,draft[key]]))});
 const cardFields = [
-  ["theme","Background theme","تصميم الخلفية","select",opts(CARD_THEMES)],
+  ["theme","Background theme","تصميم الخلفية","select",opts(cardChoices)],
   ["layout","Card layout","اتجاه البطاقة","select",layouts],
   ["sizeMode","Card size mode","وضع حجم البطاقة","select",sizeModes],
   ["width","Card width (px)","عرض البطاقة (بكسل)","number",160,560],
@@ -97,7 +101,8 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
   const [tab,setTab]=useState("websiteTheme");
   const [siteTheme,setSiteTheme]=useState(()=>normalizeWebsiteTheme(settings.websiteTheme));
   const [savedSite,setSavedSite]=useState(()=>normalizeWebsiteTheme(settings.websiteTheme));
-  const [card,setCard]=useState(()=>normalizeCardTheme(settings.cardTheme));
+  const [cardMatching,setCardMatching]=useState(()=>cardFollowsWebsite(settings.cardTheme,normalizeWebsiteTheme(settings.websiteTheme)));
+  const [card,setCard]=useState(()=>effectiveCardTheme(settings.cardTheme,cardFollowsWebsite(settings.cardTheme,normalizeWebsiteTheme(settings.websiteTheme))));
   const [savedCard,setSavedCard]=useState(()=>normalizeCardTheme(settings.cardTheme));
   const [footer,setFooter]=useState(()=>normalizeFooterTheme(settings.footerTheme));
   const [buttonHover,setButtonHover]=useState(()=>normalizeButtonHover(settings.buttonHover));
@@ -108,6 +113,12 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
   const activeCard=tab==="cardTheme";
   const activeHover=tab==="buttonHover";
   function changeCard(key,value) {
+    if(key==="theme" && value==="website"){
+      setCardMatching(true);
+      setCard(old=>effectiveCardTheme(old,true));
+      return;
+    }
+    if(!geometryFields.has(key))setCardMatching(false);
     setCard(old=>{
       if(key==="theme"){
         const theme=CARD_THEMES.find(item=>item.id===value);
@@ -132,7 +143,11 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
     try {
       const saved=await onSave(patch);
       // Preserve unsaved choices in the other tab.
-      if(patch.cardTheme!==undefined){const next=normalizeCardTheme(saved.cardTheme);setCard(next);setSavedCard(next);}
+      if(patch.cardTheme!==undefined || (patch.websiteTheme?.cardOverride!==undefined && (Boolean(patch.websiteTheme.cardOverride)!==savedSite.cardOverride||patch.websiteTheme.theme!==undefined&&patch.websiteTheme.theme!==savedSite.theme))){
+        const next=normalizeCardTheme(saved.cardTheme);
+        const matching=cardFollowsWebsite(saved.cardTheme,normalizeWebsiteTheme(saved.websiteTheme));
+        setCard(effectiveCardTheme(next,matching));setSavedCard(next);setCardMatching(matching);
+      }
       if(patch.footerTheme!==undefined)setFooter(normalizeFooterTheme(saved.footerTheme));
       if(patch.buttonHover!==undefined)setButtonHover(normalizeButtonHover(saved.buttonHover));
       if(patch.websiteTheme!==undefined){
@@ -144,10 +159,10 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
     finally {setBusy(false);}
   }
   const overrideKey=activeCard?"cardOverride":"footerOverride";
-  const geometryFields=new Set(["layout","sizeMode","width","height"]);
-  const changedCardFields=Object.keys(DEFAULT_CARD_THEME).filter(key=>card[key]!==savedCard[key]);
-  const geometryOnly=activeCard&&changedCardFields.length>0&&changedCardFields.every(key=>geometryFields.has(key));
-  const save=()=>persist({...(activeCard?{cardTheme:card}:{footerTheme:footer}),...((activeCard?!geometryOnly:savedSite.theme!=="original")?{websiteTheme:{[overrideKey]:true}}:{})});
+  const save=()=>activeCard
+    ?persist({cardTheme:cardMatching?withGeometry(savedCard,card):card,
+      ...(cardMatching===cardFollowsWebsite(savedCard,savedSite)?{}:{websiteTheme:{cardOverride:!cardMatching}})})
+    :persist({footerTheme:footer,...(savedSite.theme!=="original"?{websiteTheme:{[overrideKey]:true}}:{})});
   const reset=()=>persist({...(activeCard?{cardTheme:{...DEFAULT_CARD_THEME}}:{footerTheme:{...DEFAULT_FOOTER_THEME}}),websiteTheme:{[overrideKey]:false}});
   const resetAll=()=>persist({cardTheme:{...DEFAULT_CARD_THEME},footerTheme:{...DEFAULT_FOOTER_THEME},buttonHover:DEFAULT_BUTTON_HOVER,websiteTheme:{...DEFAULT_WEBSITE_THEME}});
   return <section className="bahrain-theme-editor" aria-label={t.adminThemeTitle}>
@@ -168,9 +183,9 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
       onSave={()=>persist({buttonHover})} onReset={()=>persist({buttonHover:DEFAULT_BUTTON_HOVER})}/> : <div className="theme-settings-grid">
       <div className="theme-panel">
         <h2>{activeCard?choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك"):choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</h2>
-        {(activeCard||savedSite.theme!=="original")&&<p className="theme-hint">{choose(lang,"Saving visual settings activates its independent override. Changing only card dimensions preserves matching. Reset returns this section to the selected website theme.","حفظ إعدادات التصميم يفعل التخصيص المستقل. تغيير أبعاد البطاقات فقط يحافظ على توافق التصميم. إعادة الضبط تعيد تصميم الموقع المحدد.")}</p>}
+        {activeCard?<p className="theme-hint">{choose(lang,"The preview matches your current website until you choose another card design or edit a visual control. Size changes alone keep matching. Reset Cards restores the latest matching design.","تطابق المعاينة تصميم الموقع الحالي حتى تختار تصميم بطاقات آخر أو تغير إعداداً مرئياً. تغيير الحجم فقط يحافظ على التطابق. إعادة الضبط تعيد التصميم المطابق.")}</p>:savedSite.theme!=="original"&&<p className="theme-hint">{choose(lang,"Saving footer settings activates its independent override. Reset Footer returns to your selected website theme.","حفظ إعدادات التذييل يفعل التخصيص المستقل. إعادة الضبط تعيد تصميم الموقع المحدد.")}</p>}
         <div className="theme-control-list">
-          {(activeCard?cardFields:footerFields).map(field=><Field key={field[0]} field={field} section={tab} value={(activeCard?card:footer)[field[0]]}
+          {(activeCard?cardFields:footerFields).map(field=><Field key={field[0]} field={field} section={tab} value={activeCard&&field[0]==="theme"&&cardMatching?"website":(activeCard?card:footer)[field[0]]}
             change={activeCard?changeCard:changeFooter} lang={lang} disabled={busy}/>)}
         </div>
         <div className="theme-actions">
@@ -181,9 +196,9 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
       <div className="theme-panel theme-preview-panel">
         <h2>{activeCard?choose(lang,"Live Card Preview","معاينة البطاقة"):choose(lang,"Live Footer Preview","معاينة التذييل")}</h2>
         <label className="theme-quick-label">{choose(lang,"Choose theme","اختر التصميم")}
-          <select className="theme-quick-select" value={activeCard?card.theme:footer.theme} disabled={busy}
+          <select className="theme-quick-select" value={activeCard?(cardMatching?"website":card.theme):footer.theme} disabled={busy}
             onChange={e=>(activeCard?changeCard:changeFooter)("theme",e.target.value)}>
-            {(activeCard?CARD_THEMES:FOOTER_THEMES).map(item=><option key={item.id} value={item.id}>{choose(lang,item.en,item.ar)}</option>)}
+            {(activeCard?cardChoices:FOOTER_THEMES).map(item=><option key={item.id} value={item.id}>{choose(lang,item.en,item.ar)}</option>)}
           </select>
         </label>
         {activeCard ? <>
@@ -192,10 +207,10 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
           </div>
           <p className="theme-hint">{card.sizeMode==="custom"?`${card.width} × ${card.height} px · ${choose(lang,"Fits available width; height expands if needed for content.","يتناسب العرض مع الشاشة ويزداد الارتفاع للمحتوى عند الحاجة.")}`:choose(lang,"Original size adapts to the screen.","يتكيف الحجم الأصلي مع الشاشة.")}</p>
           <div className="theme-preview-grid" {...cardGridAppearance(card)}>
-            {samples.map(service=><ServiceCard key={service.id} service={service} lang={lang} t={t} themeOverride={card} preview />)}
+            {samples.map(service=><ServiceCard key={service.id} service={service} lang={lang} t={t} themeOverride={card} matchingOverride={cardFollowsWebsite(card,{...savedSite,cardOverride:!cardMatching})} preview />)}
           </div>
           {!samples.length&&<p className="theme-hint">{choose(lang,"Add a service to see its card preview.","أضف خدمة لمشاهدة البطاقة.")}</p>}
-          <Swatches themes={CARD_THEMES} selected={card.theme} onSelect={v=>changeCard("theme",v)} disabled={busy} lang={lang}/>
+          <Swatches themes={cardChoices} selected={cardMatching?"website":card.theme} onSelect={v=>changeCard("theme",v)} disabled={busy} lang={lang}/>
         </> : <>
           <div className="site-footer theme-preview-footer" {...footerAppearance(footer)}>
             <FooterAtmosphere value={footer}/>

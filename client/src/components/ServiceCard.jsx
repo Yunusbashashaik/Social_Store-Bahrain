@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import "./subscription-glass.css";
 import "./theme-customization.css";
 import { useSettings } from "../context/SettingsContext.jsx";
-import { normalizeCardTheme } from "@shared/themeCustomization.js";
-import { cardAppearance } from "../lib/themeAppearance.js";
+import { cardAppearance, effectiveCardTheme, cardFollowsWebsite } from "../lib/themeAppearance.js";
 import ServiceIcon from "./ServiceIcon.jsx";
 import OfferBadge from "./OfferBadge.jsx";
 import { isOutOfStock } from "../data/catalog.js";
@@ -29,10 +28,11 @@ function CardAtmosphere({ service }) {
   </svg>;
 }
 
-export default function ServiceCard({ service, lang, t, onViewPlans, themeOverride, preview = false }) {
+export default function ServiceCard({ service, lang, t, onViewPlans, themeOverride, matchingOverride, preview = false }) {
   const { settings } = useSettings();
-  const theme = normalizeCardTheme(themeOverride ?? settings.cardTheme);
-  const { style: themeStyle, ...themeAttributes } = cardAppearance(theme);
+  const matching = matchingOverride ?? cardFollowsWebsite(themeOverride ?? settings.cardTheme,settings.websiteTheme);
+  const theme = effectiveCardTheme(themeOverride ?? settings.cardTheme, matching);
+  const { style: themeStyle, ...themeAttributes } = cardAppearance(theme, matching);
   const [now, setNow] = useState(() => Date.now());
   const name = lang === "ar" ? service.nameAr : service.nameEn;
   const type =
