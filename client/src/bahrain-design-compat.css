@@ -59,3 +59,4 @@ html[data-design-admin-complaint-background] body .glass-modal.design-complaint-
 html[data-design-admin-about-text] body .glass-modal.design-about-dialog.info-dialog :is(.modal-prose,.owner-block,.info-brand-panel){color:var(--design-admin-about-text)!important;}
 html[data-design-admin-complaint-text] body .glass-modal.design-complaint-dialog.info-dialog :is(.modal-prose,.complaint-field-label){color:var(--design-admin-complaint-text)!important;}
 html[data-design-admin-complaint-button] body :is(.glass-modal.design-complaint-dialog.info-dialog,.complaint-page) .complaint-form .btn.btn-primary:not(:disabled):not([data-button-hover="liquid"]){background:var(--design-admin-complaint-button)!important;color:var(--design-complaint-button-ink)!important;border-color:var(--design-admin-complaint-button)!important;}
+html[data-design-admin-login-background] body .glass-modal.admin-login-modal:not(.info-dialog){background:var(--design-admin-login-background)!important;}
