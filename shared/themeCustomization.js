@@ -24,7 +24,7 @@ export const CARD_GLOW_STYLES = Object.freeze([
 ]);
 export const CARD_MATCH_INDEPENDENT_FIELDS = Object.freeze([
   "layout", "sizeMode", "width", "height",
-  "glow", "glowStrength", "glowStyle", "glowColorMode", "glowColor", "glowSpeed",
+  "glow", "glowStrength", "glowStyle", "glowColorMode", "glowColor", "glowColor2", "glowColor3", "glowSpeed",
   "cardRadius", "cardBorderWidth", "cardPadding", "cardGapX", "cardGapY", "cardShadowStrength",
   "imageSize", "imageRadius", "imageFit", "imageBackgroundOpacity",
   "textAlign", "titleSize", "descriptionSize", "priceSize", "textColorMode", "textColor",
@@ -44,7 +44,7 @@ export const FOOTER_THEMES = Object.freeze([
 export const DEFAULT_CARD_THEME = Object.freeze({
   theme: "original", animation: true, speed: "normal", intensity: 70,
   brightness: 75, blur: 16, glow: true, glowStrength: 65,
-  glowStyle: "orbit", glowColorMode: "theme", glowColor: "#f6c77e", glowSpeed: "normal", color: "brand",
+  glowStyle: "orbit", glowColorMode: "theme", glowColor: "#f6c77e", glowColor2: "#b78bff", glowColor3: "#64f0c2", glowSpeed: "normal", color: "brand",
   colorValue: "#367fff", transparency: 25, hover: true, button: "gradient",
   layout: "vertical", sizeMode: "auto", width: 240, height: 280,
   cardRadius: 0, cardBorderWidth: 0, cardPadding: 0, cardGapX: 0, cardGapY: 0, cardShadowStrength: 0,
@@ -70,7 +70,7 @@ const validators = {
   cardTheme: {
     theme: choice(...CARD_THEMES.map(t=>t.id)), animation: bool, speed, intensity: percent,
     brightness: percent, blur: integer(0,30), glow: bool, glowStrength: percent,
-    glowStyle: choice(...CARD_GLOW_STYLES.map(t=>t.id)), glowColorMode: choice("theme","custom"), glowColor: hex, glowSpeed: speed,
+    glowStyle: choice(...CARD_GLOW_STYLES.map(t=>t.id)), glowColorMode: choice("theme","custom"), glowColor: hex, glowColor2: hex, glowColor3: hex, glowSpeed: speed,
     color: choice("brand","theme"), colorValue: hex, transparency: percent, hover: bool,
     button: choice("glass","gradient","solid"), layout: choice("vertical","horizontal"),
     sizeMode: choice("auto","custom"), width: integer(160,560), height: integer(180,560),

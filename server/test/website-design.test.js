@@ -19,9 +19,11 @@ test("typed website design validates each group, rejects raw code/unsafe URLs an
   overrides.header.menuOrder=["about","home","contact","subscriptions","how","complaint"];
   overrides.home.headlineEn="Fixture";overrides.footer.developerColor="#112233";overrides.entrance.duration=6200;
   overrides.admin.loginWidth=540;overrides.responsive.mobileColumns=2;
-  const snapshot=designSnapshotFromSettings(DEFAULT_SETTINGS,overrides);
+  const snapshot=designSnapshotFromSettings({...DEFAULT_SETTINGS,cardTheme:{...DEFAULT_SETTINGS.cardTheme,glowColorMode:"custom",glowColor:"#ff3344",glowColor2:"#35ff99",glowColor3:"#ab77ff"}},overrides);
   const design={...structuredClone(DEFAULT_WEBSITE_DESIGN),overrides,activeProfileId:"fixture",profiles:[{id:"fixture",name:"Private fixture",design:snapshot}],previous:designSnapshotFromSettings(DEFAULT_SETTINGS)};
   assert.ok(isWebsiteDesign(design));assert.deepEqual(normalizeWebsiteDesign(design),design);
+  assert.deepEqual([snapshot.cardTheme.glowColor,snapshot.cardTheme.glowColor2,snapshot.cardTheme.glowColor3],["#ff3344","#35ff99","#ab77ff"]);
+  assert.throws(()=>validateSettings({websiteDesign:{...design,previous:{...snapshot,cardTheme:{...snapshot.cardTheme,glowColor2:"url(x)"}}}}),/Invalid website design/);
   assert.equal(validateSettings({websiteDesign:design}).websiteDesign.profiles[0].name,"Private fixture");
   assert.deepEqual(publicWebsiteDesign(design).profiles,[]);assert.equal(publicWebsiteDesign(design).previous,null);
   for(const patch of [{palette:{wallpaper:"javascript:alert(1)"}},{palette:{wallpaper:"blob:https://test.local/abc"}},{palette:{font:"url(x)"}},{palette:{primary:"red"}},{header:{menuOrder:["home","home"]}},{home:{headlineSize:999}},{responsive:{mobileColumns:9}},{admin:{rawCss:"x"}},{unknown:{foo:true}}]){
@@ -52,7 +54,7 @@ test("authenticated raster asset upload and private design profiles persist acro
     const again=(await request(app).post("/api/admin/design-assets").set(auth).attach("image",png,"fixture.png").expect(201)).body.url;
     assert.equal(uploaded,again);assert.equal(rows.size,1);
     const overrides=structuredClone(DEFAULT_DESIGN_OVERRIDES);overrides.palette.wallpaper=uploaded;overrides.palette.primary="#bca366";overrides.header.nameEn="Fixture store";
-    const snapshot=designSnapshotFromSettings(DEFAULT_SETTINGS,overrides);
+    const snapshot=designSnapshotFromSettings({...DEFAULT_SETTINGS,cardTheme:{...DEFAULT_SETTINGS.cardTheme,glowColorMode:"custom",glowColor:"#ff3344",glowColor2:"#35ff99",glowColor3:"#ab77ff"}},overrides);
     const design={...structuredClone(DEFAULT_WEBSITE_DESIGN),overrides,profiles:[{id:"private-fixture",name:"My private design",design:snapshot}],activeProfileId:"private-fixture",previous:designSnapshotFromSettings(DEFAULT_SETTINGS)};
     await request(app).put("/api/admin/settings").send({websiteDesign:design}).expect(401);
     await request(app).put("/api/admin/settings").set(auth).send({websiteDesign:design}).expect(200);

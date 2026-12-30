@@ -36,13 +36,13 @@ test('nine border glows and every advanced card detail validate without changing
     imageSize:88,imageRadius:20,imageFit:"contain",imageBackgroundOpacity:52,textAlign:"center",
     titleSize:18,descriptionSize:13,priceSize:22,textColorMode:"custom",textColor:"#eeeeee",
     priceColorMode:"custom",priceColor:"#f6c77e",buttonRadius:16,buttonHeight:45,buttonFontSize:14,buttonColorMode:"custom",buttonColor:"#2460b0",badgeRadius:14,badgeFontSize:13,
-    glowStyle:"comet",glowColorMode:"custom",glowColor:"#fabc12",glowSpeed:"slow",glowStrength:67,glow:true};
+    glowStyle:"comet",glowColorMode:"custom",glowColor:"#fabc12",glowColor2:"#d188ff",glowColor3:"#62ecbc",glowSpeed:"slow",glowStrength:67,glow:true};
   for(const [key,value] of Object.entries(fields)){
     assert.ok(CARD_MATCH_INDEPENDENT_FIELDS.includes(key));
     assert.equal(validateSettings({cardTheme:{[key]:value}}).cardTheme[key],value);
   }
   for(const [key,value] of Object.entries(fields))if(typeof value==="number"&&!["glowStrength"].includes(key))assert.ok(isThemeSettings("cardTheme",{[key]:0}));
-  for(const cardTheme of [{glowStyle:"unknown"},{glowColorMode:"brand"},{glowColor:"url(x)"},{glowSpeed:"turbo"},{cardRadius:7},{cardBorderWidth:6},{cardPadding:33},{cardGapX:3},{cardGapY:41},{cardShadowStrength:101},{imageSize:113},{imageRadius:37},{imageFit:"stretch"},{imageBackgroundOpacity:-1},{textAlign:"justify"},{titleSize:25},{descriptionSize:9},{priceSize:29},{textColor:"#xxxyyy"},{priceColorMode:"random"},{buttonRadius:41},{buttonHeight:39},{buttonFontSize:21},{buttonColor:"red"},{badgeRadius:33},{badgeFontSize:17}]){
+  for(const cardTheme of [{glowStyle:"unknown"},{glowColorMode:"brand"},{glowColor:"url(x)"},{glowColor2:"red"},{glowColor3:"url(x)"},{glowSpeed:"turbo"},{cardRadius:7},{cardBorderWidth:6},{cardPadding:33},{cardGapX:3},{cardGapY:41},{cardShadowStrength:101},{imageSize:113},{imageRadius:37},{imageFit:"stretch"},{imageBackgroundOpacity:-1},{textAlign:"justify"},{titleSize:25},{descriptionSize:9},{priceSize:29},{textColor:"#xxxyyy"},{priceColorMode:"random"},{buttonRadius:41},{buttonHeight:39},{buttonFontSize:21},{buttonColor:"red"},{badgeRadius:33},{badgeFontSize:17}]){
     assert.throws(()=>validateSettings({cardTheme}),/Invalid cardTheme/);
   }
 });

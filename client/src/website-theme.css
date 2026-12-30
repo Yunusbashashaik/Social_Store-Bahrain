@@ -656,12 +656,14 @@ html:not([data-website-theme]) .cart-popup .cart-total strong{color:var(--t-a)!i
 html:not([data-website-theme]) .complaint-page{background:var(--t-back)!important;color:var(--t-text);}
 html:not([data-website-theme]) .complaint-form .btn-primary:not([data-button-hover="liquid"]){background:var(--t-cta)!important;border-color:var(--t-a)!important;color:white!important;}
 
-/* Real glass needs a visible scene behind it. Reuse the selected responsive
-   wallpaper, under a restrained palette wash, identically in the catalog and
-   admin preview. It is one field rather than 42 extra image requests. */
+/* A softly diffused, opaque abstract palette provides a clean backdrop for
+   genuine frosted glass. Wallpaper belongs to the hero only, including custom
+   uploaded wallpapers. The shared preview uses exactly the same field. */
 html body :is(.home-main .catalog-band .services-grid,.theme-preview-grid){
-  background-image:linear-gradient(color-mix(in srgb,var(--t-bg) 42%,transparent),color-mix(in srgb,var(--t-bg) 50%,transparent)),var(--wallpaper-image)!important;
-  background-size:max(900px,100%) auto;background-position:center top;background-repeat:repeat-y;
+  background:radial-gradient(ellipse at 12% 12%,color-mix(in srgb,var(--t-a) 19%,transparent),transparent 68%),
+    radial-gradient(ellipse at 86% 83%,color-mix(in srgb,var(--t-b) 24%,transparent),transparent 72%),
+    linear-gradient(145deg,var(--t-bg),var(--t-panel2))!important;
+  background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;
   border-radius:22px;
 }
 html body .theme-preview-grid{padding:10px;overflow:visible;}

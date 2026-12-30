@@ -45,7 +45,9 @@ const cardFields = [
   ["glowStrength","Glow intensity","شدة التوهج","range",0,100,"%"],
   ["glowStyle","Border glow style","نمط توهج الحدود","select",opts(CARD_GLOW_STYLES)],
   ["glowColorMode","Glow color mode","لون التوهج","select",[["theme","Theme colour","لون التصميم"],["custom","Custom colour","لون مخصص"]]],
-  ["glowColor","Custom glow colour","لون التوهج المخصص","color"],
+  ["glowColor","Custom glow colour 1","لون التوهج المخصص ١","color"],
+  ["glowColor2","Custom glow colour 2","لون التوهج المخصص ٢","color"],
+  ["glowColor3","Custom glow colour 3","لون التوهج المخصص ٣","color"],
   ["glowSpeed","Border glow speed","سرعة توهج الحدود","select",speeds],
   ["color","Colour mode","نمط اللون","select",modes],
   ["colorValue","Custom theme colour","لون مخصص","color"],
@@ -84,7 +86,7 @@ const allCardFields=[...cardFields,...advanced];
 const cardGroups=[
  {id:"background",en:"Background & animation",ar:"الخلفية والحركة",icon:"palette",open:true,keys:["theme","animation","speed","intensity","brightness","blur","transparency","color","colorValue","hover"]},
  {id:"layout",en:"Layout & spacing",ar:"التخطيط والمسافات",icon:"resize",open:true,keys:["layout","sizeMode","width","height","cardRadius","cardBorderWidth","cardPadding","cardGapX","cardGapY","cardShadowStrength"]},
- {id:"glow",en:"Rounded border glow",ar:"توهج الحدود المستديرة",icon:"spark",open:true,keys:["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowSpeed"]},
+ {id:"glow",en:"Rounded border glow",ar:"توهج الحدود المستديرة",icon:"spark",open:true,keys:["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowColor2","glowColor3","glowSpeed"]},
  {id:"artwork",en:"Service artwork",ar:"صورة الخدمة",icon:"image",keys:["imageSize","imageRadius","imageFit","imageBackgroundOpacity"]},
  {id:"typography",en:"Text & pricing",ar:"النص والسعر",icon:"translate",keys:["textAlign","titleSize","descriptionSize","priceSize","textColorMode","textColor","priceColorMode","priceColor"]},
  {id:"button",en:"View Plans button",ar:"زر عرض الخطط",icon:"grid",keys:["button","buttonRadius","buttonHeight","buttonFontSize","buttonColorMode","buttonColor"]},
@@ -190,7 +192,7 @@ export default function ThemeCustomization({settings,services,t,lang,onSave,onUp
   }
   function cardField(field) {
     const key=field[0];
-    const colorMode={glowColor:"glowColorMode",textColor:"textColorMode",priceColor:"priceColorMode",buttonColor:"buttonColorMode"}[key];
+    const colorMode={glowColor:"glowColorMode",glowColor2:"glowColorMode",glowColor3:"glowColorMode",textColor:"textColorMode",priceColor:"priceColorMode",buttonColor:"buttonColorMode"}[key];
     return <Field key={key} field={field} section="cardTheme" value={key==="theme"&&cardMatching?"website":card[key]}
       change={changeCard} lang={lang} disabled={busy||Boolean(colorMode&&card[colorMode]!=="custom")}/>;
   }
