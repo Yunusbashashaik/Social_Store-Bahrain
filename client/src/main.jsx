@@ -14,6 +14,9 @@ import "./website-entrance.css";
 import "./admin-help-polish.css";
 import "./card-border-glow.css";
 import "./card-detail-customization.css";
+import "./advanced-website-design.css";
+import "./advanced-design-editor.css";
+import "./bahrain-design-compat.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

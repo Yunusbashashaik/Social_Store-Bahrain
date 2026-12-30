@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { restoreDesignAssets } from "./designAssets.js";
 import { putSettings, saveService, serviceFromRow, transaction } from './store.js';
 
 // Only called while holding the startup advisory lock. Never seed from repository data.
@@ -50,6 +51,7 @@ export async function migrateOnce(pool, dir, source, restorePreview = false) {
         }
         await saveService(db, row.id, service, null, bytes);
       }
+      await restoreDesignAssets(db,settings);
       await putSettings(db, settings);
       for (const t of tickets) {
         let name = null;

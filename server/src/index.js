@@ -1,3 +1,6 @@
+import { getSetting, setSetting } from "./models/Settings.js";
+import { requireAdmin } from "./middleware/auth.js";
+import { registerDesignAssetStorageRoutes } from "./mysql/designAssets.js";
 import { getAllSettings } from "./models/Settings.js";
 import { sendStorefront } from "./storefront.js";
 import { listPublicServices } from "./models/Service.js";
@@ -6,7 +9,7 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { getHealthPayload } from "./health.js";
-import { getDataDir, initDatabase, LEGACY_DATA_DIR, UPLOADS_DIR } from "./db/connection.js";
+import { flushActiveStore, getDataDir, initDatabase, LEGACY_DATA_DIR, UPLOADS_DIR } from "./db/connection.js";
 import { seedDatabase } from "./db/seed.js";
 import { adminRouter } from "./routes/admin.js";
 import { complaintRouter } from "./routes/complaints.js";
@@ -38,6 +41,7 @@ app.use("/api/uploads", express.static(path.join(LEGACY_DATA_DIR, "uploads")));
 app.use("/api/services", servicesRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/admin", adminRouter);
+registerDesignAssetStorageRoutes(app,{read:key=>getSetting(key),write:(key,value)=>{if(!getSetting(key)){setSetting(key,value);flushActiveStore();}}},requireAdmin);
 app.use("/api/complaints", complaintRouter);
 
 const clientDist = path.join(__dirname, "..", "..", "client", "dist");

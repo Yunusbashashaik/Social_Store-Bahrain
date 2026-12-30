@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { UiIcon } from "./UiIcon.jsx";
+import { websiteThemePreview } from "../lib/websiteThemeRuntime.js";
 import { useSettings } from "../context/SettingsContext.jsx";
 
 const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
@@ -249,6 +250,7 @@ export default function ComplaintForm({ t }) {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if(websiteThemePreview){setError(document.documentElement.lang==="ar"?"هذه معاينة فقط؛ لم يتم إرسال الشكوى.":"Preview only. No complaint was submitted.");return;}
     setError("");
 
     const missing = firstMissingField();

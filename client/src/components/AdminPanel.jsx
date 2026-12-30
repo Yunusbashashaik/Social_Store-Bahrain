@@ -11,6 +11,7 @@ import {
   adminLogin,
   adminSaveService,
   adminSaveSettings,
+  adminUploadDesignAsset,
   adminTranslate,
   adminUploadCatalogBackup,
   adminValidateSession,
@@ -119,8 +120,8 @@ function toDraft(service) {
   };
 }
 
-export default function AdminPanel({ open, onClose, t }) {
-  const [token, setTokenState] = useState(() => getToken());
+export default function AdminPanel({ open, onClose, t, previewOnly = false }) {
+  const [token, setTokenState] = useState(() => previewOnly ? "" : getToken());
   const [view, setView] = useState("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -182,6 +183,7 @@ export default function AdminPanel({ open, onClose, t }) {
 
   useEffect(() => {
     if (!open) return;
+    if (previewOnly) { setView("login"); setChecking(false); return; }
     setError("");
     setConfirmContact(false);
     setConfirmEmail(false);
@@ -216,7 +218,7 @@ export default function AdminPanel({ open, onClose, t }) {
     return () => {
       cancelled = true;
     };
-  }, [open, prefetch]);
+  }, [open, prefetch, previewOnly]);
 
   useEffect(() => {
     return () => {
@@ -226,6 +228,7 @@ export default function AdminPanel({ open, onClose, t }) {
 
   const onLogin = async (e) => {
     e.preventDefault();
+    if (previewOnly) return;
     setBusy(true);
     setError("");
     try {
@@ -703,6 +706,7 @@ export default function AdminPanel({ open, onClose, t }) {
           <div className="admin-fs-body">
             {view === "themes" && cacheRef.current.settings && (
               <ThemeCustomization settings={cacheRef.current.settings} services={services}
+                onUploadDesignAsset={file=>adminUploadDesignAsset(token,file)}
                 lang={document.documentElement.lang === "ar" ? "ar" : "en"} t={t}
                 onSave={async patch => {
                   const saved = await adminSaveSettings(token, patch);

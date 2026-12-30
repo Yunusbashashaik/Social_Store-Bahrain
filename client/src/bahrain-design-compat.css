@@ -1,0 +1,54 @@
+/* Bahrain's Original titanium cards and premium admin use country-specific
+   styling tokens. Route explicit advanced overrides to those actual surfaces
+   without restyling untouched defaults or independent card choices. */
+html:not([data-website-theme]):is([data-design-palette-accent],[data-design-palette-background]) body .card.service-card.neon-subscription[data-card-match="true"]{
+  --frost-card-bg:linear-gradient(145deg,color-mix(in srgb,color-mix(in srgb,var(--t-a) 16%,var(--t-panel)) var(--theme-card-coverage),transparent),color-mix(in srgb,var(--t-surf) var(--theme-card-coverage),transparent) 54%,color-mix(in srgb,color-mix(in srgb,var(--t-b) 16%,var(--t-panel2)) var(--theme-card-coverage),transparent));
+  background:var(--frost-card-bg)!important;border-color:var(--t-border)!important;
+}
+html:is([data-design-palette-text],[data-design-palette-auto-ink],[data-design-palette-background]) body .card.service-card.neon-subscription[data-card-match="true"]:not([data-card-custom-text-color]) .service-card-name{color:var(--t-text)!important;}
+html:is([data-design-palette-muted],[data-design-palette-text],[data-design-palette-auto-ink],[data-design-palette-background]) body .card.service-card.neon-subscription[data-card-match="true"]:not([data-card-custom-text-color]) :is(.service-card-type,.service-price-label,.service-price-meta){color:var(--t-muted)!important;}
+html:not([data-website-theme]):is([data-design-palette-accent],[data-design-palette-background]) body .card.service-card.neon-subscription[data-card-match="true"]:not([data-card-custom-price-color]) .price-tag{color:var(--t-a)!important;}
+html:is([data-design-palette-accent],[data-design-palette-background]) body .card.service-card.neon-subscription[data-card-match="true"]:not([data-card-custom-button-color]) .btn.btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){background:var(--t-cta)!important;border-color:var(--t-border)!important;}
+
+html[data-design-admin-panel] body .admin-fs{
+  --admin-surface:linear-gradient(145deg,var(--design-admin-panel),color-mix(in srgb,var(--design-admin-panel) 92%,var(--text)))!important;
+  --admin-field:color-mix(in srgb,var(--design-admin-panel) 95%,var(--text))!important;
+  background:var(--design-admin-panel)!important;
+}
+html[data-design-admin-panel] body .admin-fs :is(.admin-fs-header,.theme-panel,.card-settings-group,.admin-dash-card--primary:not([data-button-hover="liquid"])){background:var(--admin-surface)!important;}
+html[data-design-admin-accent] body :is(.admin-fs,.admin-login-modal,.admin-confirm-dialog){
+  --admin-accent:var(--design-admin-accent)!important;--accent:var(--design-admin-accent)!important;
+  --accent-soft:color-mix(in srgb,var(--design-admin-accent) 20%,transparent)!important;
+  --border:color-mix(in srgb,var(--design-admin-accent) 60%,var(--admin-field))!important;
+}
+html[data-design-admin-accent] body .admin-fs :is(.admin-nav-icon,.admin-dash-card,.admin-edit-section-btn){border-color:var(--border)!important;}
+html[data-design-admin-text] body :is(.admin-fs,.admin-login-modal,.admin-confirm-dialog){--admin-ink:var(--design-admin-text)!important;--text:var(--design-admin-text)!important;color:var(--design-admin-text)!important;}
+html[data-design-admin-auto-ink] body .admin-fs{--admin-ink:var(--design-admin-auto-text)!important;--text:var(--design-admin-auto-text)!important;}
+html[data-design-admin-login-background] body .admin-login-modal{
+  --admin-surface:linear-gradient(145deg,var(--design-admin-login-background),color-mix(in srgb,var(--design-admin-login-background) 90%,var(--text)))!important;
+  --admin-field:color-mix(in srgb,var(--design-admin-login-background) 92%,var(--text))!important;
+  background:var(--design-admin-login-background)!important;
+}
+html[data-design-login-auto-ink] body .admin-login-modal{--admin-ink:var(--design-login-auto-text)!important;--text:var(--design-login-auto-text)!important;}
+html[data-design-admin-icon-size] body .admin-fs .admin-nav-icon{width:calc(var(--design-admin-icon-size) + 14px)!important;height:calc(var(--design-admin-icon-size) + 14px)!important;}
+html[data-design-admin-icon-size] body .admin-fs .admin-nav-icon .ui-icon,html[data-design-admin-icon-size] body .admin-login-modal .admin-login-mark .ui-icon{width:var(--design-admin-icon-size)!important;height:var(--design-admin-icon-size)!important;}
+html[data-design-admin-icon-size] body :is(.admin-fs,.admin-login-modal) :is(.admin-fs-header h1 .ui-icon,.admin-field-label .ui-icon){width:min(var(--design-admin-icon-size),24px)!important;height:min(var(--design-admin-icon-size),24px)!important;}
+@media(max-width:780px){
+  html[data-design-admin-icon-size] body .admin-fs .admin-nav-icon{width:min(calc(var(--design-admin-icon-size) + 14px),46px)!important;height:min(calc(var(--design-admin-icon-size) + 14px),46px)!important;}
+  html[data-design-admin-icon-size] body :is(.admin-fs .admin-nav-icon,.admin-login-modal .admin-login-mark) .ui-icon{width:min(var(--design-admin-icon-size),32px)!important;height:min(var(--design-admin-icon-size),32px)!important;}
+}
+html[data-design-admin-animation="none"] body .admin-login-mark::after{animation:none!important;}
+html[data-design-admin-about-background] body .about-dialog{
+  --admin-surface:var(--design-admin-about-background)!important;
+  --admin-field:color-mix(in srgb,var(--design-admin-about-background) 91%,var(--text))!important;
+  background:var(--design-admin-about-background)!important;
+}
+html[data-design-admin-about-text] body .about-dialog{--admin-ink:var(--design-admin-about-text)!important;--text:var(--design-admin-about-text)!important;}
+html[data-design-about-auto-ink] body .about-dialog{--admin-ink:var(--design-about-auto-text)!important;--text:var(--design-about-auto-text)!important;--muted:color-mix(in srgb,var(--design-about-auto-text) 76%,var(--design-admin-about-background))!important;}
+html[data-design-admin-complaint-background] body :is(.complaint-dialog,.complaint-page,.complaint-result-dialog){
+  --admin-surface:var(--design-admin-complaint-background)!important;--admin-field:color-mix(in srgb,var(--design-admin-complaint-background) 90%,var(--text))!important;
+  background:var(--design-admin-complaint-background)!important;
+}
+html[data-design-admin-complaint-text] body :is(.complaint-dialog,.complaint-page,.complaint-result-dialog){--admin-ink:var(--design-admin-complaint-text)!important;--text:var(--design-admin-complaint-text)!important;}
+html[data-design-complaint-auto-ink] body :is(.complaint-dialog,.complaint-page,.complaint-result-dialog){--admin-ink:var(--design-complaint-auto-text)!important;--text:var(--design-complaint-auto-text)!important;--muted:color-mix(in srgb,var(--design-complaint-auto-text) 78%,var(--design-admin-complaint-background))!important;}
+html[data-design-admin-complaint-button] body :is(.complaint-dialog,.complaint-page) .complaint-form .btn.btn-primary:not([data-button-hover="liquid"]){background:var(--design-admin-complaint-button)!important;color:var(--design-complaint-button-ink)!important;border-color:var(--design-admin-complaint-button)!important;}

@@ -1,3 +1,4 @@
+import { referencedDesignAssetKeys, validatedDesignAssetRecord } from "../mysql/designAssets.js";
 import { createRequire } from "module";
 import fs from "fs";
 import path from "path";
@@ -268,6 +269,12 @@ function persistableSettings(settings = {}) {
   const next = settings && typeof settings === "object" ? { ...settings } : {};
   const liveSeeded = source?.getSetting?.("catalogSeeded") === true;
   next.catalogSeeded = next.catalogSeeded === true || liveSeeded;
+  // Preserve only referenced custom design images in already-authorized local
+  // catalog backups; these public images are not delivered via settings APIs.
+  for(const key of referencedDesignAssetKeys(next.websiteDesign)){
+    const record=validatedDesignAssetRecord(key,next[key]??source?.getSetting?.(key));
+    if(record)next[key]=record;
+  }
   return next;
 }
 

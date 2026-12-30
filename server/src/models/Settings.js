@@ -1,3 +1,5 @@
+import { validatedDesignAssetRecord } from "../mysql/designAssets.js";
+import { isWebsiteDesign, normalizeWebsiteDesign } from "../../../shared/websiteDesign.js";
 import { isWebsiteTheme, normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { isButtonHover, normalizeButtonHover } from "../../../shared/buttonHover.js";
 import { isThemeSettings, normalizeThemeSettings } from "../../../shared/themeCustomization.js";
@@ -42,7 +44,11 @@ export function countSettings() {
 export function replaceAllSettings(settings = {}) {
   for (const [key, value] of Object.entries(settings || {})) {
     if (value === undefined) continue;
-    setSetting(key, value);
+    if(key.startsWith("designAsset:")){
+      const record=validatedDesignAssetRecord(key,value);
+      if(record&&!getSetting(key))setSetting(key,record);
+    }else if(key==="websiteDesign")setSetting(key,normalizeWebsiteDesign(value));
+    else setSetting(key, value);
   }
   return getAllSettings();
 }
@@ -54,6 +60,7 @@ export function getAllSettings() {
     footerTheme: normalizeThemeSettings("footerTheme", getSetting("footerTheme")),
     buttonHover: normalizeButtonHover(getSetting("buttonHover")),
     websiteTheme: normalizeWebsiteTheme(getSetting("websiteTheme")),
+    websiteDesign: normalizeWebsiteDesign(getSetting("websiteDesign")),
     complaintEmail: getSetting("complaintEmail", DEFAULT_SETTINGS.complaintEmail),
     whatsappNumbers: getSetting(
       "whatsappNumbers",
@@ -68,6 +75,7 @@ export function getAllSettings() {
 }
 
 export function updateSettings(patch = {}, options = {}) {
+  if (patch.websiteDesign !== undefined && !isWebsiteDesign(patch.websiteDesign)) throw new Error("Invalid website design settings");
   if (patch.websiteTheme !== undefined && !isWebsiteTheme(patch.websiteTheme)) throw new Error("Invalid website theme settings");
   if (patch.buttonHover !== undefined && !isButtonHover(patch.buttonHover)) throw new Error("Invalid button hover effect");
   for (const key of ["cardTheme", "footerTheme"]) {
@@ -122,6 +130,7 @@ export function updateSettings(patch = {}, options = {}) {
     setSetting("socialLinks", next);
   }
 
+  if (patch.websiteDesign !== undefined) setSetting("websiteDesign",normalizeWebsiteDesign(patch.websiteDesign));
   if (patch.buttonHover !== undefined) setSetting("buttonHover", patch.buttonHover);
   if (patch.websiteTheme !== undefined) setSetting("websiteTheme", normalizeWebsiteTheme(patch.websiteTheme, getSetting("websiteTheme")));
   if (options.persist !== false) persistAdminState();

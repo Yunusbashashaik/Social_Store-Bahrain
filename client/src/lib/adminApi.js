@@ -1,3 +1,4 @@
+import { publicWebsiteDesign } from "@shared/websiteDesign.js";
 function initialCatalog() {
   try {
     const list = JSON.parse(document.getElementById("initial-public-catalog")?.textContent || "null");
@@ -37,6 +38,7 @@ function readCachedServices() {
 }
 
 function writeCachedServices(services) {
+  try{if(window.parent!==window&&new URLSearchParams(window.location.search).has("websiteThemePreview"))return;}catch{/* normal cache */}
   if (typeof window === "undefined") return;
   if (!Array.isArray(services)) return;
   latestCatalog = services;
@@ -61,6 +63,8 @@ function readCachedSettings() {
 }
 
 function writeCachedSettings(settings) {
+  try{if(window.parent!==window&&new URLSearchParams(window.location.search).has("websiteThemePreview"))return;}catch{/* normal cache */}
+  if(settings&&typeof settings==="object")settings={...settings,websiteDesign:publicWebsiteDesign(settings.websiteDesign)};
   if (typeof window === "undefined") return;
   if (!settings || typeof settings !== "object") return;
   try {
@@ -328,6 +332,13 @@ export async function adminFetchSettings(token) {
   return data.settings;
 }
 
+export async function adminUploadDesignAsset(token,file){
+  const formData=new FormData();formData.append("image",file);
+  const data=await requestJson("/api/admin/design-assets",{method:"POST",token,formData});
+  if(typeof data.url!=="string"||!/^\/api\/design-assets\/[a-f0-9]{32}$/.test(data.url))throw new Error("Invalid design asset response");
+  return data.url;
+}
+
 export async function adminSaveSettings(token, patch) {
   const data = await requestJson("/api/admin/settings", {
     method: "PUT",
@@ -335,7 +346,7 @@ export async function adminSaveSettings(token, patch) {
     body: patch,
   });
   writeCachedSettings(data.settings);
-  window.dispatchEvent(new CustomEvent("gs:settings-updated", { detail: data.settings }));
+  window.dispatchEvent(new CustomEvent("gs:settings-updated", { detail: {...data.settings,websiteDesign:publicWebsiteDesign(data.settings.websiteDesign)} }));
   return data.settings;
 }
 

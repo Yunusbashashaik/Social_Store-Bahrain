@@ -1,5 +1,6 @@
 import { normalizeCardTheme, normalizeFooterTheme, normalizePopular } from "../../../shared/themeCustomization.js";
 import { normalizeButtonHover } from "../../../shared/buttonHover.js";
+import { normalizeWebsiteDesign } from "../../../shared/websiteDesign.js";
 import { normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { DEFAULT_SERVICES } from "../config/defaultServices.js";
 import { DEFAULT_SETTINGS } from "../config/defaults.js";
@@ -18,6 +19,7 @@ export function settingsSignature(settings) {
     footerTheme: normalizeFooterTheme(value.footerTheme),
     buttonHover: normalizeButtonHover(value.buttonHover),
     websiteTheme: normalizeWebsiteTheme(value.websiteTheme),
+    websiteDesign: normalizeWebsiteDesign(value.websiteDesign),
   });
 }
 
