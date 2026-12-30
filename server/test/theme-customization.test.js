@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { CARD_THEMES, FOOTER_THEMES, DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME,
+import { CARD_THEMES, FOOTER_THEMES, DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME, CARD_GLOW_STYLES, CARD_MATCH_INDEPENDENT_FIELDS,
   isThemeSettings, normalizeThemeSettings, isOriginalTheme, normalizePopular } from '../../shared/themeCustomization.js';
 import { BUTTON_HOVER_EFFECTS, DEFAULT_BUTTON_HOVER, normalizeButtonHover } from '../../shared/buttonHover.js';
 import { isActiveOffer, isExpiredOffer, normalizeOfferType } from '../../shared/offers.js';
@@ -24,6 +24,26 @@ test('eight independent themes preserve original default and validate all values
   }
   for (const footerTheme of [{primary:'#abc'},{density:'max'},{speed:'turbo'},{glow:-1},{developer:1},{unknown:true}]) {
     assert.throws(()=>validateSettings({footerTheme}),/Invalid footerTheme/);
+  }
+});
+
+test('nine border glows and every advanced card detail validate without changing legacy defaults', () => {
+  assert.equal(CARD_GLOW_STYLES.length,9);
+  for(const item of CARD_GLOW_STYLES)assert.ok(isThemeSettings('cardTheme',{glowStyle:item.id}));
+  assert.equal(normalizeThemeSettings('cardTheme',{glow:false}).glow,false);
+  assert.equal(normalizeThemeSettings('cardTheme',{}).glowStyle,"orbit");
+  const fields={cardRadius:26,cardBorderWidth:3,cardPadding:14,cardGapX:12,cardGapY:18,cardShadowStrength:55,
+    imageSize:88,imageRadius:20,imageFit:"contain",imageBackgroundOpacity:52,textAlign:"center",
+    titleSize:18,descriptionSize:13,priceSize:22,textColorMode:"custom",textColor:"#eeeeee",
+    priceColorMode:"custom",priceColor:"#f6c77e",buttonRadius:16,buttonHeight:45,buttonFontSize:14,buttonColorMode:"custom",buttonColor:"#2460b0",badgeRadius:14,badgeFontSize:13,
+    glowStyle:"comet",glowColorMode:"custom",glowColor:"#fabc12",glowSpeed:"slow",glowStrength:67,glow:true};
+  for(const [key,value] of Object.entries(fields)){
+    assert.ok(CARD_MATCH_INDEPENDENT_FIELDS.includes(key));
+    assert.equal(validateSettings({cardTheme:{[key]:value}}).cardTheme[key],value);
+  }
+  for(const [key,value] of Object.entries(fields))if(typeof value==="number"&&!["glowStrength"].includes(key))assert.ok(isThemeSettings("cardTheme",{[key]:0}));
+  for(const cardTheme of [{glowStyle:"unknown"},{glowColorMode:"brand"},{glowColor:"url(x)"},{glowSpeed:"turbo"},{cardRadius:7},{cardBorderWidth:6},{cardPadding:33},{cardGapX:3},{cardGapY:41},{cardShadowStrength:101},{imageSize:113},{imageRadius:37},{imageFit:"stretch"},{imageBackgroundOpacity:-1},{textAlign:"justify"},{titleSize:25},{descriptionSize:9},{priceSize:29},{textColor:"#xxxyyy"},{priceColorMode:"random"},{buttonRadius:41},{buttonHeight:39},{buttonFontSize:21},{buttonColor:"red"},{badgeRadius:33},{badgeFontSize:17}]){
+    assert.throws(()=>validateSettings({cardTheme}),/Invalid cardTheme/);
   }
 });
 
@@ -93,7 +113,7 @@ test('API saves theme settings independently, protects authentication, and prese
   let app;
   try {
     app=await createApp(pool,dir);
-    const cardTheme={...DEFAULT_CARD_THEME,theme:'gold',layout:'horizontal',sizeMode:'custom',width:310,height:220};
+    const cardTheme={...DEFAULT_CARD_THEME,theme:'gold',layout:'horizontal',sizeMode:'custom',width:310,height:220,glowStyle:'prism',glowColorMode:'custom',glowColor:'#d7bc72',glowSpeed:'slow',cardRadius:25,cardGapX:14,imageFit:'contain',titleSize:18,buttonHeight:52,badgeFontSize:13};
     const footerTheme={...DEFAULT_FOOTER_THEME,theme:'aurora',primary:'#25e9b0',secondary:'#7959ff',speed:'fast'};
     await request(app).put('/api/admin/settings').send({cardTheme}).expect(401);
     await request(app).put('/api/admin/settings').send({buttonHover:'liquid'}).expect(401);

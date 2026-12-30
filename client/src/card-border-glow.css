@@ -1,0 +1,73 @@
+/* A masked, rounded perimeter layer, shared by the live catalog and editor.
+   Only its small inner light moves; the frosted surface and content are untouched. */
+html body .card.service-card.neon-subscription .card-glow-rim{
+  position:absolute!important;inset:0;z-index:3!important;border-radius:inherit;
+  display:block;pointer-events:none!important;overflow:hidden;padding:2px;
+  opacity:var(--theme-card-glow);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  container-type:size;
+}
+.card-glow-rim::before{
+  content:"";position:absolute;inset:-160%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 4%,transparent 72%,color-mix(in srgb,var(--card-rim-primary) 32%,transparent) 84%,var(--card-rim-primary) 92%,#fff 94%,var(--card-rim-primary) 96%,transparent 100%);
+  animation:card-rim-travel var(--card-rim-duration) linear infinite;
+}
+@supports(width:1cqi){
+  .card-glow-rim::before{
+    inset:auto;left:50%;top:50%;width:max(146cqi,146cqb);height:max(146cqi,146cqb);
+    translate:-50% -50%;
+  }
+}
+/* The nine styles use different light paths or breathing motion rather than
+   repainting the entire card, so the existing translucent background stays visible. */
+[data-card-glow-style="soft-halo"] .card-glow-rim::before{
+  background:color-mix(in srgb,var(--card-rim-primary) 77%,transparent);
+  animation:card-rim-soft calc(var(--card-rim-duration) * 1.5) ease-in-out infinite;
+}
+[data-card-glow-style="orbit"] .card-glow-rim::before{animation-name:card-rim-travel;}
+[data-card-glow-style="twin-orbit"] .card-glow-rim::before{
+  background:conic-gradient(transparent 2%,transparent 31%,var(--card-rim-primary) 44%,#fff 47%,transparent 51%,transparent 81%,var(--card-rim-secondary) 94%,#fff 97%,transparent 100%);
+}
+[data-card-glow-style="comet"] .card-glow-rim::before{
+  background:conic-gradient(transparent 8%,transparent 45%,color-mix(in srgb,var(--card-rim-primary) 12%,transparent) 56%,color-mix(in srgb,var(--card-rim-primary) 60%,transparent) 79%,var(--card-rim-primary) 92%,#fff 96%,transparent 99%);
+}
+[data-card-glow-style="pulse"] .card-glow-rim::before{
+  background:linear-gradient(135deg,var(--card-rim-primary),var(--card-rim-secondary));
+  animation:card-rim-pulse var(--card-rim-duration) ease-in-out infinite;
+}
+[data-card-glow-style="neon-flow"] .card-glow-rim::before{
+  background:conic-gradient(var(--card-rim-primary),transparent 20%,var(--card-rim-secondary) 42%,#fff 48%,transparent 61%,var(--card-rim-primary) 84%,#fff 94%,var(--card-rim-primary));
+}
+[data-card-glow-style="aurora"] .card-glow-rim::before{
+  background:conic-gradient(transparent 3%,color-mix(in srgb,var(--card-rim-primary) 60%,transparent) 23%,var(--card-rim-secondary) 43%,transparent 60%,var(--card-rim-primary) 82%,color-mix(in srgb,var(--card-rim-secondary) 70%,transparent) 92%,transparent 99%);
+  animation-timing-function:linear;
+}
+[data-card-glow-style="sparkle"] .card-glow-rim::before{
+  background:conic-gradient(transparent 0% 10%,var(--card-rim-primary) 12%,#fff 13%,transparent 14% 31%,var(--card-rim-secondary) 33%,#fff 34%,transparent 35% 55%,var(--card-rim-primary) 57%,#fff 58%,transparent 59% 76%,var(--card-rim-secondary) 78%,#fff 79%,transparent 80% 95%,var(--card-rim-primary) 97%,#fff 98%,transparent 99%);
+}
+[data-card-glow-style="prism"] .card-glow-rim::before{
+  background:conic-gradient(var(--card-rim-primary),color-mix(in srgb,var(--card-rim-primary) 65%,white) 17%,var(--card-rim-secondary) 34%,#fff 48%,var(--card-rim-primary) 62%,color-mix(in srgb,var(--card-rim-secondary) 64%,white) 80%,var(--card-rim-primary));
+}
+@keyframes card-rim-travel{to{transform:rotate(1turn);}}
+@keyframes card-rim-soft{0%,100%{opacity:.36;}50%{opacity:.8;}}
+@keyframes card-rim-pulse{0%,100%{opacity:.22;}50%{opacity:1;}}
+/* Low ambient light around the outer rounded edge, not a background wash. */
+html:is([data-website-theme],:not([data-website-theme])) body .card.service-card.neon-subscription[data-card-glow="true"]{
+  --card-rim-shadow:0 0 calc(3px + 12px * var(--theme-card-glow)) color-mix(in srgb,var(--card-rim-primary) calc(var(--theme-card-glow) * 28%),transparent);
+  box-shadow:var(--t-shadow),var(--card-rim-shadow)!important;
+}
+html body .card.service-card.neon-subscription[data-card-glow="false"] .card-glow-rim{display:none!important;}
+/* Stop compositor work outside the near-viewport window and when the
+   full-screen admin covers the catalog. The two preview cards still animate. */
+html body .home-main .service-card[data-card-offscreen="true"] .card-glow-rim::before,
+html body:has(.admin-fs) .home-main .service-card .card-glow-rim::before{animation:none!important;animation-play-state:paused!important;}
+@media(prefers-reduced-motion:reduce){
+  .card-glow-rim::before{animation:none!important;opacity:.8!important;}
+}
+@supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+  html body .card.service-card.neon-subscription .card-glow-rim{padding:0;border:2px solid var(--card-rim-primary);mask:none;-webkit-mask:none;}
+  .card-glow-rim::before{display:none;}
+}
