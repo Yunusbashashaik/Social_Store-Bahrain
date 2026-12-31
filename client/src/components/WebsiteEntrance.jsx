@@ -1,3 +1,4 @@
+import entranceLogo from "../assets/ss-entrance-circle.webp";
 import { localizedDesignText } from "@shared/websiteDesign.js";
 import { useEffect, useId, useMemo } from "react";
 import { INTRO_TIMINGS, normalizeWebsiteTheme } from "@shared/websiteTheme.js";
@@ -97,7 +98,7 @@ export default function WebsiteEntrance({ active, onFinish, lang, theme, design 
         <IntroArt id={value.theme}/>
         <span className="website-entrance-copy">
           <span className="website-entrance-logo">
-            <img src={design?.header?.logo || `${import.meta.env.BASE_URL}logo.png`} alt="" width="300" height="300" fetchPriority="high" />
+            <img src={design?.header?.logo || entranceLogo} alt="" width="300" height="300" fetchPriority="high" />
           </span>
           <strong>{localizedDesignText(design?.header,"name",lang,"SOCIAL STORE")}</strong>
           <small>PREMIUM DIGITAL ENTERTAINMENT · BAHRAIN</small>
