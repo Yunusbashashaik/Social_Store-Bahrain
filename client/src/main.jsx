@@ -17,6 +17,7 @@ import "./card-detail-customization.css";
 import "./advanced-website-design.css";
 import "./advanced-design-editor.css";
 import "./bahrain-design-compat.css";
+import "./scroll-performance.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

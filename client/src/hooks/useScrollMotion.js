@@ -57,17 +57,38 @@ export default function useScrollMotion(rootRef) {
     const resize = typeof ResizeObserver === "function" ? new ResizeObserver(resizeHeader) : null;
     if (header) resize?.observe(header);
     let past;
+    let idleTimer;
+    let scrolling = false;
+    const setScrolling = next => {
+      if (next === scrolling) return;
+      scrolling = next;
+      document.documentElement.toggleAttribute("data-scroll-active", next);
+      root.querySelector(".home-main")?.toggleAttribute("data-scroll-active", next);
+      header?.toggleAttribute("data-scroll-active", next);
+      footer?.toggleAttribute("data-scroll-active", next);
+      window.dispatchEvent(new CustomEvent("gs:scroll-activity", { detail: next }));
+    };
+    const endScroll = () => { idleTimer = undefined; setScrolling(false); };
     const onScroll = () => {
       const next = window.scrollY > 0;
       if (past !== next) { past = next; header?.classList.toggle("is-scrolled", next); }
     };
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive:true });
+    // Coalesce continuous native scrolling into only two state changes. No
+    // React state, layout reads, scroll interception, or animation frame loop.
+    const activity = () => {
+      setScrolling(true);
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(endScroll, 320);
+      onScroll();
+    };
+    window.addEventListener("scroll", activity, { passive:true });
     return () => {
-      reveal?.disconnect(); viewport?.disconnect(); resize?.disconnect(); mutations.disconnect();
+      reveal?.disconnect(); viewport?.disconnect(); footerObserver?.disconnect(); resize?.disconnect(); mutations.disconnect();
       observed.forEach(el=>delete el.dataset.cardOffscreen); observed.clear();
       reduced.removeEventListener("change",onMotionChange);
-      window.removeEventListener("scroll",onScroll);
+      window.removeEventListener("scroll",activity);
+      clearTimeout(idleTimer); setScrolling(false);
     };
   }, [rootRef]);
 }

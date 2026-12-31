@@ -1,0 +1,39 @@
+/* Keep each card's genuine frosted glass while scrolling; recreating the
+   backdrop layers during scrolling is costly. Pause only decoration and the
+   small fixed header filters once the header is scrolled, avoiding repeated layer changes. Preview cards are deliberately unaffected. */
+/* Matched cards sit on an already softly diffused, image-free palette. A
+   smaller stable filter has the same frosted appearance with less raster
+   work. Independent custom blur is left at its existing selected value. */
+html body .home-main .card.service-card.neon-subscription[data-card-match="true"],
+html body .theme-preview-grid .card.service-card.neon-subscription[data-card-match="true"]{
+  -webkit-backdrop-filter:blur(min(10px,var(--theme-card-blur))) saturate(1.12);
+  backdrop-filter:blur(min(10px,var(--theme-card-blur))) saturate(1.12);
+}
+@media(max-width:720px){
+  html body .home-main .card.service-card.neon-subscription[data-card-match="true"],
+  html body .theme-preview-grid .card.service-card.neon-subscription[data-card-match="true"]{
+    -webkit-backdrop-filter:blur(min(8px,var(--theme-card-blur))) saturate(1.08);
+    backdrop-filter:blur(min(8px,var(--theme-card-blur))) saturate(1.08);
+  }
+}
+html body .home-main .card.service-card.neon-subscription[data-card-match="true"][data-card-offscreen="true"]{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+html body .site-header.is-scrolled :is(.nav-links,.brand-text,.header-icon-btn,.lang-menu-toggle,.nav-toggle){
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body .home-main[data-scroll-active] .card.service-card.neon-subscription .card-glow-rim::before,
+html body .home-main[data-scroll-active] .card.service-card.neon-subscription::before,
+html body .home-main[data-scroll-active] .card.service-card.neon-subscription .service-offer-badge,
+html body .site-header[data-scroll-active] .brand-mark-wrap::after,
+html body footer.site-footer[data-scroll-active]::before,
+html body footer.site-footer[data-scroll-active] .custom-footer-atmosphere *,
+html body footer.site-footer[data-scroll-active] .website-footer-atmosphere g,
+html body footer.site-footer[data-scroll-active] .brand-mark-wrap::after,
+html body footer.site-footer[data-scroll-active] .footer-developer-name,
+html body footer.site-footer[data-footer-offscreen="true"]::before,
+html body footer.site-footer[data-footer-offscreen="true"] .custom-footer-atmosphere *,
+html body footer.site-footer[data-footer-offscreen="true"] .brand-mark-wrap::after,
+html body footer.site-footer[data-footer-offscreen="true"] .footer-developer-name{
+  animation-play-state:paused!important;
+}

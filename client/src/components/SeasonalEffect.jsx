@@ -104,7 +104,7 @@ export default function SeasonalEffect() {
     function resize() {
       width = window.innerWidth;
       height = window.innerHeight;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, width <= 720 ? 1.5 : 2);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -116,7 +116,11 @@ export default function SeasonalEffect() {
 
     function draw(now) {
       frame = null;
-      if (document.hidden || motion.matches) return;
+      if (document.hidden || motion.matches || document.documentElement.hasAttribute("data-scroll-active")) return;
+      if (previous !== null && now - previous < 30) {
+        frame = window.requestAnimationFrame(draw);
+        return;
+      }
       // Frame-rate-independent animation; never jump after a stalled/background tab.
       const dt = previous === null ? 0 : Math.min((now - previous) / 1000, 0.05) * factor;
       previous = now;
@@ -159,18 +163,20 @@ export default function SeasonalEffect() {
       frame = null;
       previous = null;
       if (document.hidden || motion.matches) ctx.clearRect(0, 0, width, height);
-      else frame = window.requestAnimationFrame(draw);
+      else if (!document.documentElement.hasAttribute("data-scroll-active")) frame = window.requestAnimationFrame(draw);
     }
 
     resize();
     syncMotion();
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", syncMotion);
+    window.addEventListener("gs:scroll-activity", syncMotion);
     motion.addEventListener("change", syncMotion);
     return () => {
       if (frame !== null) window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", syncMotion);
+      window.removeEventListener("gs:scroll-activity", syncMotion);
       motion.removeEventListener("change", syncMotion);
       ctx.clearRect(0, 0, width, height);
     };
